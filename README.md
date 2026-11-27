@@ -11,7 +11,7 @@ Todo el código (HTML, CSS y JavaScript) vive en un solo archivo: `index.html`. 
 - Código QR para compartir la app, roles (Admin / Director / Músico) y tema claro/oscuro.
 - Los datos actualizados están incrustados en `demoData()` dentro de `index.html` y también en `mi_banda_cancionero-12.json`.
 
-La versión publicada en <https://phemi2000-create.github.io/Band-manayer/> era más antigua (53 canciones); este proyecto es la continuación con los datos actualizados del grupo.
+La versión anterior (<https://phemi2000-create.github.io/Band-manayer/>) tenía 53 canciones. Este repositorio publica la versión actualizada en <https://phemi2000-create.github.io/Band-manager/>.
 
 ## Cómo abrirla
 
