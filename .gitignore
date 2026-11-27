@@ -1,0 +1,10 @@
+# Duplicado accidental del export JSON (idéntico a mi_banda_cancionero-12.json).
+# Se conserva en local pero no se publica en el repositorio.
+index.html.html
+
+# Temporales del sistema / editores
+Thumbs.db
+desktop.ini
+.DS_Store
+*.tmp
+*.bak
