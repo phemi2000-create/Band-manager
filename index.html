@@ -7,7 +7,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
   :root{
     box-sizing:border-box;
@@ -33,7 +33,7 @@
     --radius-s:6px;
     --radius-m:12px;
     --radius-l:20px;
-    --font-display:'Fraunces', Georgia, 'Times New Roman', serif;
+    --font-display:'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
     --font-ui:'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
     --font-mono:'IBM Plex Mono', 'Courier New', monospace;
     padding-top:env(safe-area-inset-top,0px);
@@ -66,6 +66,8 @@
     background:var(--ink);
     color:var(--text);
     font-family:var(--font-ui);
+    font-size:14px;
+    line-height:1.5;
     -webkit-font-smoothing:antialiased;
   }
   ::selection{background:var(--amber); color:#20160A;}
@@ -108,7 +110,8 @@
   .brand-name{
     font-family:var(--font-display);
     font-weight:600;
-    font-size:17px;
+    font-size:15px;
+    letter-spacing:-.01em;
     line-height:1.15;
     background:none;
     border:none;
@@ -173,12 +176,13 @@
   }
   .topbar h1{
     font-family:var(--font-display);
-    font-weight:600;
-    font-size:26px;
+    font-weight:700;
+    font-size:23px;
     margin:0;
-    letter-spacing:-.01em;
+    letter-spacing:-.02em;
+    line-height:1.2;
   }
-  .topbar p{margin:3px 0 0; color:var(--text-dim); font-size:13.5px;}
+  .topbar p{margin:3px 0 0; color:var(--text-dim); font-size:13px; line-height:1.45;}
   .view{padding:22px 28px 60px; flex:1;}
   .view[hidden]{display:none;}
 
@@ -265,7 +269,7 @@
   }
   .song-card:hover{border-color:var(--text-faint);}
   .song-card-top{display:flex; justify-content:space-between; gap:8px; align-items:flex-start;}
-  .song-title{font-family:var(--font-display); font-weight:600; font-size:16.5px; line-height:1.25;}
+  .song-title{font-family:var(--font-display); font-weight:600; font-size:15px; line-height:1.3;}
   .song-artist{font-size:12.5px; color:var(--text-dim); margin-top:2px;}
   .song-meta{display:flex; flex-wrap:wrap; gap:6px; font-size:11.5px;}
   .pill{
@@ -286,7 +290,7 @@
     text-align:center; padding:60px 20px; color:var(--text-dim);
     border:1px dashed var(--border); border-radius:var(--radius-m);
   }
-  .empty-state .big{font-size:32px; margin-bottom:8px;}
+  .empty-state .big{font-size:26px; margin-bottom:8px;}
 
   /* ---------- Modals ---------- */
   .overlay{
@@ -303,7 +307,7 @@
     margin-top:20px;
   }
   .modal-head{display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;}
-  .modal-head h2{font-family:var(--font-display); font-size:21px; margin:0; font-weight:600;}
+  .modal-head h2{font-family:var(--font-display); font-size:19px; margin:0; font-weight:700; letter-spacing:-.01em;}
   .close-x{background:transparent; border:none; color:var(--text-dim); font-size:20px; line-height:1;}
   .close-x:hover{color:var(--text);}
 
@@ -390,7 +394,7 @@
   .t-chip.zero{border-color:var(--text-faint);}
 
   .detail-top{display:flex; justify-content:space-between; gap:16px; flex-wrap:wrap; margin-bottom:16px;}
-  .detail-title{font-family:var(--font-display); font-size:24px; font-weight:600;}
+  .detail-title{font-family:var(--font-display); font-size:21px; font-weight:700; letter-spacing:-.01em;}
   .detail-artist{color:var(--text-dim); font-size:13.5px; margin-top:2px;}
   .detail-actions{display:flex; gap:8px; flex-wrap:wrap;}
 
@@ -406,7 +410,7 @@
     border:1px solid var(--border); border-radius:var(--radius-l);
     padding:32px; background:var(--ink-2);
   }
-  .roadmap-panel h2{font-family:var(--font-display); font-size:22px; margin:0 0 8px;}
+  .roadmap-panel h2{font-family:var(--font-display); font-size:19px; margin:0 0 8px; font-weight:700;}
   .roadmap-panel p.lead{color:var(--text-dim); font-size:14px; max-width:520px; margin:0 0 22px;}
   .roadmap-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); gap:12px;}
   .roadmap-card{
@@ -431,9 +435,9 @@
   }
   .dash-grid{display:grid; grid-template-columns:repeat(auto-fit, minmax(220px,1fr)); gap:14px; margin-bottom:24px;}
   .dash-card{background:var(--ink-2); border:1px solid var(--border); border-radius:var(--radius-m); padding:16px;}
-  .dash-card-label{font-size:11.5px; font-weight:700; color:var(--text-dim); text-transform:uppercase; letter-spacing:.04em; margin-bottom:10px;}
+  .dash-card-label{font-size:10.5px; font-weight:600; color:var(--text-dim); text-transform:uppercase; letter-spacing:.06em; margin-bottom:10px;}
   .dash-card-body{font-size:13.5px; line-height:1.6;}
-  .dash-card-body .big-num{font-family:var(--font-display); font-size:26px; font-weight:600; color:var(--amber);}
+  .dash-card-body .big-num{font-family:var(--font-display); font-size:22px; font-weight:700; color:var(--amber);}
   .dash-empty{color:var(--text-faint); font-size:12.5px;}
   .dash-row{display:flex; justify-content:space-between; gap:8px; padding:3px 0; border-bottom:1px solid var(--border);}
   .dash-row:last-child{border-bottom:none;}
@@ -466,10 +470,10 @@
     flex:none; width:58px; text-align:center; background:var(--ink-3); border:1px solid var(--border);
     border-radius:var(--radius-s); padding:8px 4px;
   }
-  .event-date-box .d-num{font-family:var(--font-display); font-size:20px; font-weight:600; line-height:1;}
+  .event-date-box .d-num{font-family:var(--font-display); font-size:18px; font-weight:700; line-height:1;}
   .event-date-box .d-mon{font-size:10px; color:var(--text-dim); text-transform:uppercase; letter-spacing:.04em;}
   .event-main{flex:1; min-width:180px;}
-  .event-title{font-family:var(--font-display); font-weight:600; font-size:16px;}
+  .event-title{font-family:var(--font-display); font-weight:600; font-size:15px;}
   .event-sub{font-size:12.5px; color:var(--text-dim); margin-top:2px;}
   .event-meta{display:flex; gap:6px; flex-wrap:wrap; margin-top:8px;}
   .event-actions{display:flex; gap:6px; flex:none;}
@@ -483,7 +487,7 @@
   .status-cancelado{background:var(--ink-3); color:#E5A5A0; border-color:var(--rose-dim);}
   .status-cancelado .status-dot{background:var(--rose);}
 
-  .section-h{font-family:var(--font-display); font-size:15px; font-weight:600; margin:18px 0 10px; display:flex; align-items:center; gap:8px;}
+  .section-h{font-family:var(--font-display); font-size:14px; font-weight:700; margin:18px 0 10px; display:flex; align-items:center; gap:8px; letter-spacing:-.005em;}
   .dur-badge{font-family:var(--font-mono); font-size:11.5px; color:var(--text-dim); font-weight:400;}
 
   .setlist-view, .setlist-editor{display:flex; flex-direction:column; gap:6px; margin-bottom:10px;}
@@ -527,7 +531,7 @@
     object-fit:cover; overflow:hidden;
   }
   .member-avatar img{width:100%; height:100%; object-fit:cover; border-radius:50%;}
-  .member-name{font-family:var(--font-display); font-weight:600; font-size:15.5px; line-height:1.25;}
+  .member-name{font-family:var(--font-display); font-weight:600; font-size:14.5px; line-height:1.3;}
   .member-role{font-size:12px; color:var(--text-dim);}
   .member-contact{font-size:12px; color:var(--text-dim); display:flex; flex-direction:column; gap:2px;}
   .member-contact a{color:var(--text-dim); text-decoration:none;}
@@ -658,7 +662,7 @@
     padding:36px 28px;
   }
   .lock-mark{font-size:34px; margin-bottom:6px;}
-  .lock-title{font-family:var(--font-display); font-size:19px; font-weight:600;}
+  .lock-title{font-family:var(--font-display); font-size:18px; font-weight:700;}
   .lock-sub{font-size:12.5px; color:var(--text-dim); margin:4px 0 20px;}
   .lock-box input{
     width:100%; text-align:center; letter-spacing:8px; font-size:22px;
@@ -690,7 +694,7 @@
     background:var(--ink-2); border:1px solid var(--border); border-radius:var(--radius-l);
     padding:32px 24px;
   }
-  .tuner-ref-title{font-family:var(--font-display); font-weight:700; font-size:21px; margin-bottom:10px;}
+  .tuner-ref-title{font-family:var(--font-display); font-weight:700; font-size:19px; margin-bottom:10px;}
   .tuner-ref-grid{display:grid; grid-template-columns:repeat(3, 1fr); gap:12px; max-width:380px; margin:0 auto;}
   .tuner-ref-btn{
     font-family:var(--font-mono); font-weight:700; font-size:16px; line-height:1.6;
@@ -706,7 +710,7 @@
   /* ---------- Metrónomo ---------- */
   .metro-bpm-row{display:flex; align-items:center; justify-content:center; gap:22px; margin-bottom:6px;}
   .metro-step{width:44px; height:44px; font-size:20px;}
-  .metro-bpm{font-family:var(--font-display); font-weight:700; font-size:56px; color:var(--amber); line-height:1;}
+  .metro-bpm{font-family:var(--font-display); font-weight:700; font-size:44px; color:var(--amber); line-height:1;}
   .metro-bpm-label{font-size:11px; color:var(--text-faint); letter-spacing:.05em;}
   .metro-slider{width:100%; accent-color:var(--amber); margin:14px 0 22px;}
   .metro-beats{display:flex; justify-content:center; gap:10px; margin-bottom:22px; flex-wrap:wrap;}
@@ -742,7 +746,7 @@
     flex:1 1 300px; max-width:380px;
     background:var(--ink-2); border:1px solid var(--border); border-radius:var(--radius-l); padding:22px 24px;
   }
-  .circle-title{font-family:var(--font-display); font-size:26px; font-weight:700; color:var(--amber); margin-bottom:2px;}
+  .circle-title{font-family:var(--font-display); font-size:22px; font-weight:700; color:var(--amber); margin-bottom:2px;}
   .circle-subtitle{font-size:12.5px; color:var(--text-dim); margin-bottom:18px;}
   .circle-row{display:flex; justify-content:space-between; gap:10px; padding:8px 0; border-bottom:1px solid var(--border); font-size:13.5px;}
   .circle-row:last-of-type{border-bottom:none;}
@@ -768,7 +772,7 @@
     display:flex; justify-content:space-between; align-items:flex-start;
     padding:16px 20px; border-bottom:1px solid #24262B; flex:none;
   }
-  .present-title{font-family:var(--font-display); font-size:20px; font-weight:600;}
+  .present-title{font-family:var(--font-display); font-size:18px; font-weight:700;}
   .present-sub{font-size:12.5px; color:#9C9A92; margin-top:2px;}
   .present-controls{display:flex; gap:8px;}
   .present-controls .icon-btn{background:#1A1B1F; border-color:#2E3036; color:#F2EFE6; width:38px; height:38px; font-size:14px;}
@@ -10444,7 +10448,7 @@ Así, tal cual la tengas escrita"></textarea>
   }
 
   /* ======================= VERSIÓN NUEVA DEL CÓDIGO (caché de celulares) ======================= */
-  const BUILD_VERSION = '2026-11-26-b4';
+  const BUILD_VERSION = '2026-11-26-b5';
   async function checkForNewBuild(){
     try{
       if(!/^https?:$/.test(location.protocol) || !/github\.io$/.test(location.hostname)) return;
