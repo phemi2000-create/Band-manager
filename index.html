@@ -491,13 +491,13 @@
   .dur-badge{font-family:var(--font-mono); font-size:11.5px; color:var(--text-dim); font-weight:400;}
 
   .setlist-view, .setlist-editor{display:flex; flex-direction:column; gap:6px; margin-bottom:10px;}
-  #plViewSongs.auto-scroll{
-    max-height:46vh;
+  #sheetContent.auto-scroll{
+    max-height:45vh;
     overflow-y:auto;
-    padding-right:6px;
+    padding-right:8px;
     scrollbar-width:thin;
   }
-  #plViewSongs.auto-scroll .setlist-row{flex:none;}
+  #presentBody.auto-scroll{scrollbar-width:thin;}
 
   .setlist-row{
     display:flex; align-items:center; gap:10px;
@@ -1210,7 +1210,6 @@
         <button class="btn sm primary" id="plPresentBtn">🎤 Presentar</button>
         <button class="btn sm" id="plEditBtn">✏️ Editar</button>
         <button class="btn sm ghost" id="plCopyToEventBtn">➕ Copiar a un evento</button>
-        <button class="btn sm ghost" id="plAutoScrollBtn" title="Desplazamiento automático de la lista">⏸️ Pausar</button>
         <button class="btn sm danger" id="plDeleteBtn" style="margin-left:auto;">🗑️ Eliminar</button>
       </div>
       <div id="plViewSongs" class="setlist-view"></div>
@@ -1407,6 +1406,7 @@ Así, tal cual la tengas escrita"></textarea>
     <div class="detail-actions" style="margin-bottom:16px;">
       <button class="btn sm primary" id="detailPresentBtn">🎤 Presentar</button>
       <button class="btn sm" id="detailLyricsBtn">🔤 Solo letra</button>
+      <button class="btn sm ghost" id="detailAutoBtn" title="Desplazamiento automático de la letra">⏸️ Pausar letra</button>
       <button class="btn sm" id="detailEditBtn">✏️ Editar</button>
       <button class="icon-btn fav" id="detailFavBtn">⭐</button>
       <button class="btn sm" id="detailPracticedBtn">✅ Marcar practicada</button>
@@ -1497,6 +1497,7 @@ Así, tal cual la tengas escrita"></textarea>
       <button class="icon-btn" id="presentLyricsBtn" title="Mostrar solo la letra / con acordes">🔤</button>
       <button class="icon-btn" id="presentFontDown">A−</button>
       <button class="icon-btn" id="presentFontUp">A+</button>
+      <button class="icon-btn" id="presentAutoBtn" title="Pausar/reanudar desplazamiento automático">⏸️</button>
       <button class="icon-btn" id="presentExit">✕</button>
     </div>
   </div>
@@ -8892,7 +8893,8 @@ Así, tal cual la tengas escrita"></textarea>
     document.getElementById('detailSheet').hidden = false;
     document.getElementById('modalDetail').hidden = false;
 
-    if(startEditing) startEdit();
+    if(startEditing){ stopAutoScroll(true); startEdit(); }
+    else if(document.getElementById('presentOverlay').hidden) startAutoScroll(document.getElementById('sheetContent'), true);
   }
 
   // También soporta acordes escritos entre corchetes DENTRO de la letra, ej: "[D]Estamos [G]de fiesta"
@@ -8957,6 +8959,9 @@ Así, tal cual la tengas escrita"></textarea>
         <div class="sheet-section-label">${escapeHtml(sec.label)}</div>
         ${sec.lines.map(l=>`<div class="sheet-line">${l.chords ? `<div class="chords">${escapeHtml(l.chords)}</div>` : ''}${l.lyric ? `<div class="lyric">${escapeHtml(l.lyric)}</div>` : ''}</div>`).join('')}
       </div>`).join('') || '<div style="color:var(--text-paper-dim);">Sin contenido todavía.</div>';
+    if(!document.getElementById('modalDetail').hidden && document.getElementById('presentOverlay').hidden){
+      startAutoScroll(el, true);
+    }
   }
 
   function renderTransposeChips(song){
@@ -9819,66 +9824,77 @@ Así, tal cual la tengas escrita"></textarea>
   let plDetailId = null;
   let plDraftSongIds = [];
 
-  /* ---- Desplazamiento automático de las canciones dentro de una lista ---- */
-  let plScrollRAF = null;
-  let plScrollLast = 0;
-  let plScrollPaused = false;
-  let plScrollPos = 0;
-  const PL_SCROLL_SPEED = 12; // píxeles por segundo
+  /* ---- Desplazamiento automático de la letra (detalle y presentación) ---- */
+  let autoScrollRAF = null;
+  let autoScrollLast = 0;
+  let autoScrollPos = 0;
+  let autoScrollEl = null;
+  let autoScrollPaused = false;
+  const AUTO_SCROLL_SPEED = 12; // píxeles por segundo
 
-  function syncPlAutoBtn(){
-    const b = document.getElementById('plAutoScrollBtn');
-    if(b) b.textContent = plScrollPaused ? '▶️ Reanudar' : '⏸️ Pausar';
+  function syncAutoScrollBtns(){
+    const d = document.getElementById('detailAutoBtn');
+    if(d) d.textContent = autoScrollPaused ? '▶️ Reanudar letra' : '⏸️ Pausar letra';
+    const p = document.getElementById('presentAutoBtn');
+    if(p){
+      p.textContent = autoScrollPaused ? '▶️' : '⏸️';
+      p.title = autoScrollPaused ? 'Reanudar desplazamiento automático' : 'Pausar desplazamiento automático';
+    }
   }
-  function stopPlAutoScroll(reset){
-    if(plScrollRAF){ cancelAnimationFrame(plScrollRAF); plScrollRAF = null; }
-    plScrollLast = 0;
-    plScrollPos = 0;
-    const wrap = document.getElementById('plViewSongs');
-    if(!wrap) return;
-    wrap.classList.remove('auto-scroll');
-    if(reset) wrap.scrollTop = 0;
+  function stopAutoScroll(reset){
+    const el = autoScrollEl;
+    if(autoScrollRAF){ cancelAnimationFrame(autoScrollRAF); autoScrollRAF = null; }
+    if(el){
+      el.classList.remove('auto-scroll');
+      if(reset) el.scrollTop = 0;
+    }
+    autoScrollEl = null;
+    autoScrollLast = 0;
+    autoScrollPos = 0;
   }
-  function tickPlScroll(ts){
-    if(plScrollRAF === null) return;
-    if(!plScrollLast) plScrollLast = ts;
-    const dt = Math.min(ts - plScrollLast, 100);
-    plScrollLast = ts;
-    const wrap = document.getElementById('plViewSongs');
-    if(wrap && !plScrollPaused && !document.hidden){
-      const max = wrap.scrollHeight - wrap.clientHeight;
+  function tickAutoScroll(ts){
+    if(autoScrollRAF === null) return;
+    if(!autoScrollLast) autoScrollLast = ts;
+    const dt = Math.min(ts - autoScrollLast, 100);
+    autoScrollLast = ts;
+    const el = autoScrollEl;
+    if(el && !autoScrollPaused && !document.hidden){
+      const max = el.scrollHeight - el.clientHeight;
       if(max > 0){
-        plScrollPos += PL_SCROLL_SPEED * dt / 1000;
-        if(plScrollPos >= 1){
-          const step = Math.floor(plScrollPos);
-          plScrollPos -= step;
-          const next = wrap.scrollTop + step;
-          wrap.scrollTop = next >= max ? 0 : next;
+        autoScrollPos += AUTO_SCROLL_SPEED * dt / 1000;
+        if(autoScrollPos >= 1){
+          const step = Math.floor(autoScrollPos);
+          autoScrollPos -= step;
+          const next = el.scrollTop + step;
+          el.scrollTop = next >= max ? 0 : next;
         }
       }
     }
-    plScrollRAF = requestAnimationFrame(tickPlScroll);
+    autoScrollRAF = requestAnimationFrame(tickAutoScroll);
   }
-  function startPlAutoScroll(reset){
-    stopPlAutoScroll(false);
-    const wrap = document.getElementById('plViewSongs');
-    if(!wrap || !wrap.children.length || document.getElementById('modalPlaylist').hidden) return;
-    wrap.classList.add('auto-scroll');
-    if(reset){ wrap.scrollTop = 0; plScrollPaused = false; syncPlAutoBtn(); }
-    plScrollRAF = requestAnimationFrame(tickPlScroll);
+  function startAutoScroll(el, reset){
+    stopAutoScroll(false);
+    if(!el) return;
+    el.classList.add('auto-scroll');
+    autoScrollEl = el;
+    if(reset){ el.scrollTop = 0; autoScrollPaused = false; syncAutoScrollBtns(); }
+    autoScrollRAF = requestAnimationFrame(tickAutoScroll);
   }
-
-  const plAutoBtn = document.getElementById('plAutoScrollBtn');
-  plAutoBtn.addEventListener('click', ()=>{
-    plScrollPaused = !plScrollPaused;
-    syncPlAutoBtn();
-    if(!plScrollPaused) startPlAutoScroll(false);
+  function toggleAutoScroll(){
+    autoScrollPaused = !autoScrollPaused;
+    syncAutoScrollBtns();
+  }
+  ['detailAutoBtn','presentAutoBtn'].forEach(id=>{
+    const b = document.getElementById(id);
+    if(b) b.addEventListener('click', toggleAutoScroll);
   });
-  const plScrollWrap = document.getElementById('plViewSongs');
-  ['wheel','touchstart','pointerdown'].forEach(evt=>{
-    plScrollWrap.addEventListener(evt, ()=>{
-      if(!plScrollPaused){ plScrollPaused = true; syncPlAutoBtn(); }
-    }, {passive:true});
+  ['sheetContent','presentBody'].forEach(id=>{
+    const el = document.getElementById(id);
+    ['wheel','touchstart','pointerdown'].forEach(evt=>{
+      el.addEventListener(evt, ()=>{
+        if(!autoScrollPaused){ autoScrollPaused = true; syncAutoScrollBtns(); }
+      }, {passive:true});
+    });
   });
 
   function openPlaylistModal(id, startEditing){
@@ -9894,8 +9910,7 @@ Así, tal cual la tengas escrita"></textarea>
       document.getElementById('plEditMode').hidden = true;
     }
     document.getElementById('modalPlaylist').hidden = false;
-    if(!pl || startEditing){ stopPlAutoScroll(true); startPlEdit(); }
-    else startPlAutoScroll(true);
+    if(!pl || startEditing) startPlEdit();
   }
   function renderPlViewSongs(pl){
     const wrap = document.getElementById('plViewSongs');
@@ -10039,8 +10054,12 @@ Así, tal cual la tengas escrita"></textarea>
     renderPresent();
   }
   function closePresent(){
+    stopAutoScroll(true);
     document.getElementById('presentOverlay').hidden = true;
     document.body.style.overflow = '';
+    if(!document.getElementById('modalDetail').hidden && !document.getElementById('detailSheet').hidden){
+      startAutoScroll(document.getElementById('sheetContent'), true);
+    }
   }
   function renderPresent(){
     const song = presentList[presentIdx];
@@ -10060,6 +10079,7 @@ Así, tal cual la tengas escrita"></textarea>
         ${sec.lines.map(l=>`<div class="sheet-line">${l.chords?`<div class="chords">${escapeHtml(l.chords)}</div>`:''}${l.lyric?`<div class="lyric">${escapeHtml(l.lyric)}</div>`:''}</div>`).join('')}
       </div>`).join('') || '<div style="color:#9C9A92;">Sin contenido.</div>';
     body.scrollTop = 0;
+    startAutoScroll(body, true);
   }
   document.getElementById('presentExit').addEventListener('click', closePresent);
   document.getElementById('presentPrevBtn').addEventListener('click', ()=>{ if(presentIdx>0){ presentIdx--; renderPresent(); } });
@@ -10511,7 +10531,7 @@ Así, tal cual la tengas escrita"></textarea>
     ov.addEventListener('click', (e)=>{ if(e.target === ov) closeModal(ov.id); });
   });
   function closeModal(id){
-    if(id === 'modalPlaylist') stopPlAutoScroll(true);
+    if(id === 'modalDetail') stopAutoScroll(true);
     document.getElementById(id).hidden = true;
     // Si veníamos de transportar una canción desde dentro de una lista (abierta encima),
     // refrescamos la lista para que muestre la tonalidad actualizada.
@@ -10521,7 +10541,7 @@ Así, tal cual la tengas escrita"></textarea>
   }
 
   /* ======================= VERSIÓN NUEVA DEL CÓDIGO (caché de celulares) ======================= */
-  const BUILD_VERSION = '2026-11-26-b6';
+  const BUILD_VERSION = '2026-11-26-b7';
   async function checkForNewBuild(){
     try{
       if(!/^https?:$/.test(location.protocol) || !/github\.io$/.test(location.hostname)) return;
