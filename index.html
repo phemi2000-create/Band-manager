@@ -491,6 +491,14 @@
   .dur-badge{font-family:var(--font-mono); font-size:11.5px; color:var(--text-dim); font-weight:400;}
 
   .setlist-view, .setlist-editor{display:flex; flex-direction:column; gap:6px; margin-bottom:10px;}
+  #plViewSongs.auto-scroll{
+    max-height:46vh;
+    overflow-y:auto;
+    padding-right:6px;
+    scrollbar-width:thin;
+  }
+  #plViewSongs.auto-scroll .setlist-row{flex:none;}
+
   .setlist-row{
     display:flex; align-items:center; gap:10px;
     background:var(--ink-3); border:1px solid var(--border); border-radius:var(--radius-s);
@@ -1202,6 +1210,7 @@
         <button class="btn sm primary" id="plPresentBtn">🎤 Presentar</button>
         <button class="btn sm" id="plEditBtn">✏️ Editar</button>
         <button class="btn sm ghost" id="plCopyToEventBtn">➕ Copiar a un evento</button>
+        <button class="btn sm ghost" id="plAutoScrollBtn" title="Desplazamiento automático de la lista">⏸️ Pausar</button>
         <button class="btn sm danger" id="plDeleteBtn" style="margin-left:auto;">🗑️ Eliminar</button>
       </div>
       <div id="plViewSongs" class="setlist-view"></div>
@@ -9810,6 +9819,68 @@ Así, tal cual la tengas escrita"></textarea>
   let plDetailId = null;
   let plDraftSongIds = [];
 
+  /* ---- Desplazamiento automático de las canciones dentro de una lista ---- */
+  let plScrollRAF = null;
+  let plScrollLast = 0;
+  let plScrollPaused = false;
+  let plScrollPos = 0;
+  const PL_SCROLL_SPEED = 12; // píxeles por segundo
+
+  function syncPlAutoBtn(){
+    const b = document.getElementById('plAutoScrollBtn');
+    if(b) b.textContent = plScrollPaused ? '▶️ Reanudar' : '⏸️ Pausar';
+  }
+  function stopPlAutoScroll(reset){
+    if(plScrollRAF){ cancelAnimationFrame(plScrollRAF); plScrollRAF = null; }
+    plScrollLast = 0;
+    plScrollPos = 0;
+    const wrap = document.getElementById('plViewSongs');
+    if(!wrap) return;
+    wrap.classList.remove('auto-scroll');
+    if(reset) wrap.scrollTop = 0;
+  }
+  function tickPlScroll(ts){
+    if(plScrollRAF === null) return;
+    if(!plScrollLast) plScrollLast = ts;
+    const dt = Math.min(ts - plScrollLast, 100);
+    plScrollLast = ts;
+    const wrap = document.getElementById('plViewSongs');
+    if(wrap && !plScrollPaused && !document.hidden){
+      const max = wrap.scrollHeight - wrap.clientHeight;
+      if(max > 0){
+        plScrollPos += PL_SCROLL_SPEED * dt / 1000;
+        if(plScrollPos >= 1){
+          const step = Math.floor(plScrollPos);
+          plScrollPos -= step;
+          const next = wrap.scrollTop + step;
+          wrap.scrollTop = next >= max ? 0 : next;
+        }
+      }
+    }
+    plScrollRAF = requestAnimationFrame(tickPlScroll);
+  }
+  function startPlAutoScroll(reset){
+    stopPlAutoScroll(false);
+    const wrap = document.getElementById('plViewSongs');
+    if(!wrap || !wrap.children.length || document.getElementById('modalPlaylist').hidden) return;
+    wrap.classList.add('auto-scroll');
+    if(reset){ wrap.scrollTop = 0; plScrollPaused = false; syncPlAutoBtn(); }
+    plScrollRAF = requestAnimationFrame(tickPlScroll);
+  }
+
+  const plAutoBtn = document.getElementById('plAutoScrollBtn');
+  plAutoBtn.addEventListener('click', ()=>{
+    plScrollPaused = !plScrollPaused;
+    syncPlAutoBtn();
+    if(!plScrollPaused) startPlAutoScroll(false);
+  });
+  const plScrollWrap = document.getElementById('plViewSongs');
+  ['wheel','touchstart','pointerdown'].forEach(evt=>{
+    plScrollWrap.addEventListener(evt, ()=>{
+      if(!plScrollPaused){ plScrollPaused = true; syncPlAutoBtn(); }
+    }, {passive:true});
+  });
+
   function openPlaylistModal(id, startEditing){
     plDetailId = id;
     const pl = id ? state.playlists.find(x=>x.id===id) : null;
@@ -9823,7 +9894,8 @@ Así, tal cual la tengas escrita"></textarea>
       document.getElementById('plEditMode').hidden = true;
     }
     document.getElementById('modalPlaylist').hidden = false;
-    if(!pl || startEditing) startPlEdit();
+    if(!pl || startEditing){ stopPlAutoScroll(true); startPlEdit(); }
+    else startPlAutoScroll(true);
   }
   function renderPlViewSongs(pl){
     const wrap = document.getElementById('plViewSongs');
@@ -10439,6 +10511,7 @@ Así, tal cual la tengas escrita"></textarea>
     ov.addEventListener('click', (e)=>{ if(e.target === ov) closeModal(ov.id); });
   });
   function closeModal(id){
+    if(id === 'modalPlaylist') stopPlAutoScroll(true);
     document.getElementById(id).hidden = true;
     // Si veníamos de transportar una canción desde dentro de una lista (abierta encima),
     // refrescamos la lista para que muestre la tonalidad actualizada.
@@ -10448,7 +10521,7 @@ Así, tal cual la tengas escrita"></textarea>
   }
 
   /* ======================= VERSIÓN NUEVA DEL CÓDIGO (caché de celulares) ======================= */
-  const BUILD_VERSION = '2026-11-26-b5';
+  const BUILD_VERSION = '2026-11-26-b6';
   async function checkForNewBuild(){
     try{
       if(!/^https?:$/.test(location.protocol) || !/github\.io$/.test(location.hostname)) return;
