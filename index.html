@@ -476,6 +476,60 @@
   .dash-row:last-child{border-bottom:none;}
   .dash-link{color:var(--amber); cursor:pointer; text-decoration:underline;}
 
+  /* ---------- Calendario ---------- */
+  .calendar-panel{
+    background:linear-gradient(160deg, var(--surface-2), var(--surface-1) 72%);
+    border:1px solid var(--border); border-radius:var(--radius-l);
+    padding:18px 20px 20px; margin-bottom:20px; box-shadow:var(--shadow-soft);
+  }
+  .calendar-head{display:flex; justify-content:space-between; align-items:flex-start; gap:14px; flex-wrap:wrap; margin-bottom:14px;}
+  .calendar-head h4{margin:0; font-family:var(--font-display); font-size:17px;}
+  .calendar-head p{margin:2px 0 0; font-size:12px; color:var(--text-dim);}
+  .calendar-toolbar{display:flex; align-items:center; gap:6px; flex-wrap:wrap;}
+  .calendar-month-label{font-family:var(--font-display); font-weight:700; font-size:15px; min-width:150px; text-align:center; text-transform:capitalize;}
+  .calendar-grid{display:grid; grid-template-columns:repeat(7,1fr); gap:6px;}
+  .calendar-weekday{font-size:10.5px; font-weight:700; color:var(--text-faint); text-align:center; padding:4px 0; text-transform:uppercase; letter-spacing:.04em;}
+  .calendar-day{
+    position:relative; min-height:76px; padding:6px;
+    background:var(--surface-2); border:1px solid var(--border); border-radius:10px;
+    cursor:pointer; transition:border-color .12s ease, background .12s ease, transform .12s ease;
+    overflow:hidden;
+  }
+  .calendar-day:hover{border-color:var(--amber-2); background:var(--surface-3);}
+  .calendar-day:active{transform:scale(.98);}
+  .calendar-day.other{opacity:.42;}
+  .calendar-day.today{border-color:var(--amber); box-shadow:inset 0 0 0 1px var(--amber);}
+  .calendar-day.selected{background:rgba(229,165,66,.10); border-color:var(--amber);}
+  .calendar-day-num{font-family:var(--font-mono); font-size:12.5px; font-weight:700; font-variant-numeric:tabular-nums;}
+  .calendar-day.today .calendar-day-num{color:var(--amber);}
+  .calendar-events{margin-top:4px; display:flex; flex-direction:column; gap:3px;}
+  .calendar-event{
+    font-size:10.5px; line-height:1.25; padding:2px 5px; border-radius:6px;
+    border-left:3px solid var(--border); background:rgba(255,255,255,.04);
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  }
+  .calendar-event.cumpleanos{border-left-color:#E5A542; color:#F0D19B;}
+  .calendar-event.liturgico{border-left-color:#8B7CF6; color:#C9C1FF;}
+  .calendar-event.grupo{border-left-color:var(--teal); color:#A7DCD2;}
+  .calendar-event.otro{border-left-color:#C1554A; color:#E5A5A0;}
+  .pill.cumpleanos{color:#F0D19B; border-color:rgba(229,165,66,.35); background:rgba(229,165,66,.10);}
+  .pill.liturgico{color:#C9C1FF; border-color:rgba(139,124,246,.35); background:rgba(139,124,246,.10);}
+  .pill.grupo{color:#A7DCD2; border-color:rgba(76,154,143,.4); background:rgba(76,154,143,.10);}
+  .pill.otro{color:#E5A5A0; border-color:rgba(193,85,74,.4); background:rgba(193,85,74,.10);}
+  .calendar-more{font-size:10px; color:var(--text-faint); padding-left:4px;}
+  .calendar-legend{display:flex; gap:12px; flex-wrap:wrap; margin-top:12px; font-size:10.5px; color:var(--text-dim);}
+  .calendar-legend i{display:inline-block; width:9px; height:9px; border-radius:3px; margin-right:5px;}
+  .calendar-agenda{margin-top:14px; border-top:1px solid var(--border); padding-top:12px;}
+  .calendar-agenda-title{display:flex; justify-content:space-between; align-items:center; gap:10px; font-size:11.5px; font-weight:700; color:var(--text-dim); margin-bottom:6px;}
+  .calendar-agenda-item{display:flex; align-items:center; gap:8px; padding:6px 8px; border-radius:8px; background:rgba(255,255,255,.03); margin-bottom:5px; font-size:12.5px;}
+  .calendar-agenda-item .cal-date{font-family:var(--font-mono); font-size:11px; color:var(--text-dim); min-width:52px; font-variant-numeric:tabular-nums;}
+  .calendar-agenda-item .cal-title{flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+  .calendar-agenda-item .cal-actions{display:flex; gap:4px;}
+  .calendar-agenda-item .icon-btn{width:30px; height:30px;}
+  .calendar-empty{font-size:12px; color:var(--text-faint); padding:6px 0;}
+  .cal-check{display:flex; align-items:center; gap:8px; font-size:12.5px; color:var(--text-dim); margin:12px 0;}
+  .cal-check input{accent-color:var(--amber);}
+
   .qr-panel{
     display:flex; justify-content:space-between; align-items:center; gap:20px; flex-wrap:wrap;
     background:var(--ink-2); border:1px solid var(--border); border-radius:var(--radius-l); padding:22px 24px;
@@ -715,6 +769,17 @@
     .icon-btn{width:36px; height:36px;}
     .detail-actions{gap:6px;}
     .detail-actions .btn{padding:8px 11px; min-height:38px;}
+    .calendar-panel{padding:14px 12px 16px; border-radius:16px;}
+    .calendar-head{gap:10px;}
+    .calendar-toolbar{width:100%; justify-content:space-between;}
+    .calendar-month-label{min-width:auto; flex:1; font-size:14px;}
+    .calendar-grid{gap:3px;}
+    .calendar-day{min-height:58px; padding:4px; border-radius:8px;}
+    .calendar-day-num{font-size:11px;}
+    .calendar-event{font-size:9px; padding:1px 3px; border-left-width:2px;}
+    .calendar-more{font-size:9px;}
+    .calendar-legend{gap:8px; font-size:9.5px;}
+    .calendar-agenda-title{align-items:flex-start; flex-direction:column; gap:6px;}
   }
 
   .hidden{display:none !important;}
@@ -1046,18 +1111,40 @@
     <section class="view" id="view-inicio">
       <div id="inicioAlert"></div>
 
-      <div class="dash-grid">
-        <div class="dash-card">
-          <div class="dash-card-label">🎤 Próximo evento</div>
-          <div id="dashProximoEvento" class="dash-card-body"></div>
+      <div class="calendar-panel" id="calendarPanel">
+        <div class="calendar-head">
+          <div>
+            <h4>📅 Calendario de la banda</h4>
+            <p>Cumpleaños, fechas litúrgicas y cualquier otra fecha importante. Toca un día para ver o agregar.</p>
+          </div>
+          <div class="calendar-toolbar">
+            <button class="icon-btn" id="calPrevBtn" title="Mes anterior">◀</button>
+            <span class="calendar-month-label" id="calMonthLabel"></span>
+            <button class="icon-btn" id="calNextBtn" title="Mes siguiente">▶</button>
+            <button class="btn sm" id="calTodayBtn">Hoy</button>
+            <button class="btn sm primary" id="calAddBtn">➕ Agregar fecha</button>
+          </div>
         </div>
+        <div class="calendar-grid" id="calendarGrid"></div>
+        <div class="calendar-legend">
+          <span><i style="background:#E5A542;"></i>Cumpleaños</span>
+          <span><i style="background:#8B7CF6;"></i>Litúrgico</span>
+          <span><i style="background:var(--teal);"></i>Eventos de la banda</span>
+          <span><i style="background:#C1554A;"></i>Otros</span>
+        </div>
+        <div class="calendar-agenda">
+          <div class="calendar-agenda-title">
+            <span id="calAgendaTitle">Fechas del día</span>
+            <button class="btn sm ghost" id="calAddForDayBtn">➕ Agregar en este día</button>
+          </div>
+          <div id="calAgendaList"></div>
+        </div>
+      </div>
+
+      <div class="dash-grid">
         <div class="dash-card">
           <div class="dash-card-label">🗒️ Tareas pendientes</div>
           <div id="dashTareas" class="dash-card-body"></div>
-        </div>
-        <div class="dash-card">
-          <div class="dash-card-label">⭐ Canciones favoritas</div>
-          <div id="dashFavoritas" class="dash-card-body"></div>
         </div>
         <div class="dash-card">
           <div class="dash-card-label">📈 En números</div>
@@ -1479,6 +1566,53 @@
       <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:20px;">
         <button class="btn ghost" id="evCancelBtn">Cancelar</button>
         <button class="btn primary" id="evSaveBtn">Guardar evento</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ MODAL: FECHA DEL CALENDARIO ============ -->
+<div class="overlay" id="modalCalendar" hidden>
+  <div class="modal" style="max-width:560px;">
+    <div class="modal-head">
+      <h2 id="calModalTitle">➕ Agregar fecha</h2>
+      <button class="close-x" data-close="modalCalendar">✕</button>
+    </div>
+
+    <div class="field" style="margin-bottom:14px;">
+      <label>Modelo litúrgico (opcional)</label>
+      <select id="calPreset"><option value="">✨ Elegir una fecha católica frecuente...</option></select>
+    </div>
+
+    <div class="field-row">
+      <div class="field"><label>Tipo</label>
+        <select id="calType">
+          <option value="cumpleanos">🎂 Cumpleaños</option>
+          <option value="liturgico">⛪ Fecha litúrgica</option>
+          <option value="grupo">🎸 Banda / grupo</option>
+          <option value="otro">📌 Otro evento</option>
+        </select>
+      </div>
+      <div class="field"><label>Fecha</label><input id="calDate" type="date"></div>
+    </div>
+    <div class="field" style="margin-bottom:10px;">
+      <label>Título</label>
+      <input id="calTitle" type="text" placeholder="Ej: Cumpleaños de Ana, Navidad, Ensayo...">
+    </div>
+    <label class="cal-check">
+      <input type="checkbox" id="calYearly">
+      Se repite todos los años (cumpleaños y fechas fijas)
+    </label>
+    <div class="field" style="margin-bottom:6px;">
+      <label>Detalles (opcional)</label>
+      <textarea id="calNotes" rows="3" placeholder="Lugar, hora, persona, recordatorio..."></textarea>
+    </div>
+
+    <div style="display:flex; justify-content:space-between; gap:10px; margin-top:18px;">
+      <button class="btn danger" id="calDeleteBtn" hidden>🗑️ Eliminar</button>
+      <div style="display:flex; gap:10px; margin-left:auto;">
+        <button class="btn ghost" data-close="modalCalendar">Cancelar</button>
+        <button class="btn primary" id="calSaveBtn">Guardar fecha</button>
       </div>
     </div>
   </div>
@@ -1932,6 +2066,46 @@ Así, tal cual la tengas escrita"></textarea>
   /* ======================= ESTADO / PERSISTENCIA ======================= */
   const STORAGE_KEY = 'mbm_data_v1';
   let state = null;
+
+  // Fechas fijas del calendario litúrgico católico. Se repiten cada año y se pueden editar o borrar.
+  function defaultCalendar(){
+    const presets = [
+      ['01-01','Solemnidad de Santa María Madre de Dios'],
+      ['01-06','Epifanía del Señor'],
+      ['02-02','Presentación del Señor'],
+      ['02-11','Nuestra Señora de Lourdes'],
+      ['03-19','San José, esposo de la Virgen'],
+      ['03-25','Anunciación del Señor'],
+      ['05-03','San Felipe y Santiago, apóstoles'],
+      ['05-13','Nuestra Señora de Fátima'],
+      ['06-13','San Antonio de Padua'],
+      ['06-29','San Pedro y San Pablo, apóstoles'],
+      ['07-25','Santiago Apóstol'],
+      ['08-06','Transfiguración del Señor'],
+      ['08-15','Asunción de la Virgen'],
+      ['09-08','Natividad de la Virgen'],
+      ['09-14','Exaltación de la Santa Cruz'],
+      ['09-21','San Mateo, apóstol'],
+      ['09-29','San Miguel Arcángel'],
+      ['10-28','San Judas Tadeo, apóstol'],
+      ['11-01','Todos los Santos'],
+      ['11-02','Conmemoración de los fieles difuntos'],
+      ['12-08','Inmaculada Concepción'],
+      ['12-10','Nuestra Señora de Loreto'],
+      ['12-12','Nuestra Señora de Guadalupe'],
+      ['12-25','Navidad del Señor'],
+      ['12-26','San Esteban, primer mártir'],
+      ['12-28','Santos Inocentes']
+    ];
+    return presets.map(([date,title])=>({
+      id:'cal-lit-' + date,
+      date:'2026-' + date,
+      title,
+      type:'liturgico',
+      yearly:true,
+      notes:'Fecha litúrgica fija'
+    }));
+  }
 
   function demoData(){
     // Contenido real del grupo, incrustado el 2026-11-26 a partir de un respaldo exportado,
@@ -8358,7 +8532,9 @@ Así, tal cual la tengas escrita"></textarea>
       events,
       members,
       tasks,
-      playlists
+      playlists,
+      calendar: defaultCalendar(),
+      calendarSeeded: false
     };
   }
   function daysAgoISO(n){
@@ -8379,7 +8555,10 @@ Así, tal cual la tengas escrita"></textarea>
           if(!Array.isArray(parsed.members)) parsed.members = [];
           if(!Array.isArray(parsed.tasks)) parsed.tasks = [];
           if(!Array.isArray(parsed.playlists)) parsed.playlists = [];
+          if(!Array.isArray(parsed.calendar)){ parsed.calendar = defaultCalendar(); parsed.calendarSeeded = false; }
+          parsed.calendar.forEach(c=>{ if(!c.id) c.id = uid(); if(typeof c.notes !== 'string') c.notes = ''; });
           parsed.events.forEach(ev=>{ if(!Array.isArray(ev.asistencia)) ev.asistencia = []; });
+          try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(parsed)); }catch(e){}
           return parsed;
         }
       }
@@ -8469,7 +8648,7 @@ Así, tal cual la tengas escrita"></textarea>
   // disponible (por ejemplo, alguien fuera de la organización), la app sigue funcionando
   // normal pero solo guarda en el navegador de esa persona (como hasta ahora).
   let db = null;
-  const dbSynced = {songs:{}, events:{}, members:{}, tasks:{}, playlists:{}, meta:''};
+  const dbSynced = {songs:{}, events:{}, members:{}, tasks:{}, playlists:{}, calendar:{}, meta:''};
 
   async function syncCollection(name, list){
     if(!db) return;
@@ -8495,6 +8674,7 @@ Así, tal cual la tengas escrita"></textarea>
     syncCollection('members', state.members);
     syncCollection('tasks', state.tasks);
     syncCollection('playlists', state.playlists);
+    syncCollection('calendar', state.calendar || []);
     const metaJson = JSON.stringify({bandName: state.bandName});
     if(dbSynced.meta !== metaJson){
       try{ await db.doc('app/meta').set({bandName: state.bandName, seeded:true}); dbSynced.meta = metaJson; }
@@ -8527,6 +8707,17 @@ Así, tal cual la tengas escrita"></textarea>
       state.playlists = snap.docs.map(d=>{ const body=d.data()||{}; dbSynced.playlists[d.id]=JSON.stringify(body); return {id:d.id, ...body}; });
       renderPlaylists();
     }, e=>console.warn('playlists onSnapshot', e));
+    db.collection('calendar').onSnapshot(snap=>{
+      if(snap.empty && state.calendarSeeded !== true && (state.calendar||[]).length){
+        state.calendarSeeded = true;
+        try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }catch(e){}
+        syncCollection('calendar', state.calendar);
+        return;
+      }
+      state.calendar = snap.docs.map(d=>{ const body=d.data()||{}; dbSynced.calendar[d.id]=JSON.stringify(body); return {id:d.id, ...body}; });
+      state.calendarSeeded = true;
+      if(currentView==='inicio') renderInicio();
+    }, e=>console.warn('calendar onSnapshot', e));
     db.doc('app/meta').onSnapshot(snap=>{
       if(snap.exists){
         const d = snap.data()||{};
@@ -8541,6 +8732,8 @@ Así, tal cual la tengas escrita"></textarea>
     for(const m of state.members){ const {id,...body}=m; try{ await db.collection('members').doc(id).set(body); dbSynced.members[id]=JSON.stringify(body);}catch(e){} }
     for(const t of state.tasks){ const {id,...body}=t; try{ await db.collection('tasks').doc(id).set(body); dbSynced.tasks[id]=JSON.stringify(body);}catch(e){} }
     for(const p of state.playlists){ const {id,...body}=p; try{ await db.collection('playlists').doc(id).set(body); dbSynced.playlists[id]=JSON.stringify(body);}catch(e){} }
+    for(const c of (state.calendar||[])){ const {id,...body}=c; try{ await db.collection('calendar').doc(id).set(body); dbSynced.calendar[id]=JSON.stringify(body);}catch(e){} }
+    state.calendarSeeded = true;
     const metaJson = JSON.stringify({bandName: state.bandName});
     try{ await db.doc('app/meta').set({bandName: state.bandName, seeded:true}); dbSynced.meta = metaJson; }catch(e){}
   }
@@ -8680,7 +8873,9 @@ Así, tal cual la tengas escrita"></textarea>
       events: state.events,
       members: state.members,
       tasks: state.tasks,
-      playlists: state.playlists
+      playlists: state.playlists,
+      calendar: state.calendar || [],
+      calendarSeeded: state.calendarSeeded === true
     };
     const json = JSON.stringify(payload, null, 2);
     const safeName = (state.bandName||'banda').toLowerCase().replace(/[^a-z0-9]+/g,'_').replace(/^_+|_+$/g,'') || 'banda';
@@ -8711,10 +8906,11 @@ Así, tal cual la tengas escrita"></textarea>
 
   document.getElementById('seedResetBtn').addEventListener('click', ()=>{
     showConfirm(
-      'Esto reemplaza TODO lo que tienes guardado en este celular (canciones, listas, eventos, integrantes y tareas) por la versión oficial del grupo. Lo que agregaste solo aquí se perderá (puedes usar ⬇️ Exportar antes para guardarlo). ¿Continuar?',
+      'Esto reemplaza TODO lo que tienes guardado en este celular (canciones, listas, eventos, integrantes, tareas y fechas del calendario) por la versión oficial del grupo. Lo que agregaste solo aquí se perderá (puedes usar ⬇️ Exportar antes para guardarlo). ¿Continuar?',
       ()=>{
         const seed = demoData();
         SEED_COLS.forEach(c=>{ state[c] = seed[c]; });
+        state.calendar = seed.calendar; state.calendarSeeded = false;
         state.bandName = seed.bandName; bandInput.value = state.bandName;
         const ids = []; SEED_COLS.forEach(c=> (seed[c]||[]).forEach(it=> ids.push(it.id)));
         state.seedVersion = SEED_VERSION; state.seenSeedIds = ids; state.seedHashes = seedHashMap(seed);
@@ -8739,7 +8935,7 @@ Así, tal cual la tengas escrita"></textarea>
       catch(err){ toast('⚠️ Ese archivo no es un respaldo válido'); return; }
       if(!data || !Array.isArray(data.songs)){ toast('⚠️ El archivo no tiene el formato esperado'); return; }
       showConfirm(
-        'Esto va a REEMPLAZAR todo lo que tienes ahora en esta app (canciones, eventos, integrantes, tareas y listas) por el contenido del archivo. ¿Continuar?',
+        'Esto va a REEMPLAZAR todo lo que tienes ahora en esta app (canciones, eventos, integrantes, tareas, listas y calendario) por el contenido del archivo. ¿Continuar?',
         ()=>{
           state.bandName = data.bandName || state.bandName;
           state.songs = data.songs || [];
@@ -8747,10 +8943,12 @@ Así, tal cual la tengas escrita"></textarea>
           state.members = data.members || [];
           state.tasks = data.tasks || [];
           state.playlists = data.playlists || [];
+          state.calendar = Array.isArray(data.calendar) ? data.calendar : defaultCalendar();
+          state.calendarSeeded = data.calendarSeeded === true;
           bandInput.value = state.bandName;
           saveState();
           applyMode();
-          renderSongs(); renderEvents(); renderMembers(); refreshTaskMemberFilter(); renderTasks(); renderPlaylists();
+          renderSongs(); renderEvents(); renderMembers(); refreshTaskMemberFilter(); renderTasks(); renderPlaylists(); renderInicio();
           toast('✅ Datos importados correctamente');
         },
         'Reemplazar todo'
@@ -10299,6 +10497,214 @@ Así, tal cual la tengas escrita"></textarea>
   }
   window.addEventListener('afterprint', ()=>{ document.getElementById('printArea').innerHTML=''; });
 
+  /* ======================= CALENDARIO VISIBLE Y EDITABLE ======================= */
+  const MESES_LARGOS = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+  const CAL_TYPE_INFO = {
+    cumpleanos:{label:'Cumpleaños', icon:'🎂', cls:'cumpleanos'},
+    liturgico:{label:'Litúrgico', icon:'⛪', cls:'liturgico'},
+    grupo:{label:'Banda', icon:'🎸', cls:'grupo'},
+    otro:{label:'Otro', icon:'📌', cls:'otro'}
+  };
+  const LITURGICAL_PRESETS = defaultCalendar().map(c=>({date:c.date.slice(5), title:c.title}));
+
+  function pad2(n){ return String(n).padStart(2,'0'); }
+  function localISODate(d){
+    return d.getFullYear() + '-' + pad2(d.getMonth()+1) + '-' + pad2(d.getDate());
+  }
+  function calendarOccurrence(item, year){
+    if(!item || !item.date) return '';
+    if(!item.yearly) return item.date;
+    const mmdd = item.date.slice(5);
+    // 29 de febrero: en años no bisiestos se muestra el 28 para no perder la fecha.
+    if(mmdd === '02-29' && (year % 4 !== 0 || (year % 100 === 0 && year % 400 !== 0))) return year + '-02-28';
+    return year + '-' + mmdd;
+  }
+  function calendarItemsFor(dateStr){
+    if(!dateStr) return [];
+    const year = Number(dateStr.slice(0,4));
+    const out = [];
+    (state.events||[]).forEach(ev=>{
+      if(ev.fecha === dateStr){
+        out.push({
+          id:'ev:' + ev.id, title:ev.titulo, type:'grupo', source:'event', eventId:ev.id, date:dateStr,
+          detail:[ev.horaInicio, ev.lugar].filter(Boolean).join(' · ')
+        });
+      }
+    });
+    (state.calendar||[]).forEach(c=>{
+      if(calendarOccurrence(c, year) === dateStr){
+        out.push({...c, source:'calendar', date:dateStr, detail:c.notes || ''});
+      }
+    });
+    const order = {cumpleanos:0, liturgico:1, grupo:2, otro:3};
+    return out.sort((a,b)=> (order[a.type] ?? 9) - (order[b.type] ?? 9) || String(a.title).localeCompare(String(b.title)));
+  }
+  function calTypeInfo(type){ return CAL_TYPE_INFO[type] || CAL_TYPE_INFO.otro; }
+
+  const calNow = new Date();
+  let calendarYear = calNow.getFullYear();
+  let calendarMonth = calNow.getMonth();
+  let calendarSelected = localISODate(calNow);
+  let calendarEditingId = null;
+
+  function openCalendarModal(id, dateStr){
+    calendarEditingId = id || null;
+    const item = id ? (state.calendar||[]).find(c=>c.id===id) : null;
+    document.getElementById('calModalTitle').textContent = item ? '✏️ Editar fecha' : '➕ Agregar fecha';
+    document.getElementById('calType').value = item ? (item.type || 'otro') : 'otro';
+    document.getElementById('calDate').value = item ? item.date : (dateStr || calendarSelected || localISODate(new Date()));
+    document.getElementById('calTitle').value = item ? (item.title || '') : '';
+    document.getElementById('calYearly').checked = item ? !!item.yearly : false;
+    document.getElementById('calNotes').value = item ? (item.notes || '') : '';
+    document.getElementById('calDeleteBtn').hidden = !item;
+    document.getElementById('calPreset').value = '';
+    document.getElementById('modalCalendar').hidden = false;
+    setTimeout(()=>{ try{ document.getElementById('calTitle').focus(); }catch(e){} }, 40);
+  }
+
+  function saveCalendarModal(){
+    const date = document.getElementById('calDate').value;
+    const title = document.getElementById('calTitle').value.trim();
+    if(!date || !title){ toast('⚠️ Escribe un título y elige una fecha'); return; }
+    const data = {
+      date,
+      title,
+      type: document.getElementById('calType').value,
+      yearly: document.getElementById('calYearly').checked,
+      notes: document.getElementById('calNotes').value.trim()
+    };
+    const wasEditing = !!calendarEditingId;
+    if(wasEditing){
+      const idx = (state.calendar||[]).findIndex(c=>c.id===calendarEditingId);
+      if(idx >= 0) state.calendar[idx] = {...state.calendar[idx], ...data};
+    } else {
+      if(!Array.isArray(state.calendar)) state.calendar = [];
+      state.calendar.push({id:uid(), ...data});
+    }
+    state.calendarSeeded = true;
+    const [y,m] = date.split('-').map(Number);
+    calendarYear = y; calendarMonth = m-1; calendarSelected = date;
+    saveState();
+    closeModal('modalCalendar');
+    renderInicio();
+    toast(wasEditing ? '✅ Fecha actualizada' : '✅ Fecha agregada al calendario');
+  }
+
+  function deleteCalendarDate(id){
+    showConfirm('¿Eliminar esta fecha del calendario?', ()=>{
+      state.calendar = (state.calendar||[]).filter(c=>c.id!==id);
+      state.calendarSeeded = true;
+      saveState();
+      closeModal('modalCalendar');
+      renderInicio();
+      toast('🗑️ Fecha eliminada');
+    }, 'Eliminar');
+  }
+
+  function renderCalendar(){
+    if(!Array.isArray(state.calendar)) state.calendar = defaultCalendar();
+    const monthKey = calendarYear + '-' + pad2(calendarMonth+1);
+    if(!calendarSelected || calendarSelected.slice(0,7) !== monthKey){
+      const hoy = localISODate(new Date());
+      calendarSelected = hoy.slice(0,7) === monthKey ? hoy : monthKey + '-01';
+    }
+
+    document.getElementById('calMonthLabel').textContent =
+      MESES_LARGOS[calendarMonth].charAt(0).toUpperCase() + MESES_LARGOS[calendarMonth].slice(1) + ' ' + calendarYear;
+
+    const todayStr = localISODate(new Date());
+    const firstDow = (new Date(calendarYear, calendarMonth, 1).getDay() + 6) % 7; // lunes = 0
+    const daysInMonth = new Date(calendarYear, calendarMonth+1, 0).getDate();
+    const totalCells = Math.ceil((firstDow + daysInMonth) / 7) * 7;
+
+    let html = ['L','M','X','J','V','S','D'].map(d=>`<div class="calendar-weekday">${d}</div>`).join('');
+    for(let i=0; i<totalCells; i++){
+      const d = new Date(calendarYear, calendarMonth, i - firstDow + 1);
+      const ds = localISODate(d);
+      const inMonth = d.getMonth() === calendarMonth;
+      const items = calendarItemsFor(ds);
+      const classes = ['calendar-day'];
+      if(!inMonth) classes.push('other');
+      if(ds === todayStr) classes.push('today');
+      if(ds === calendarSelected) classes.push('selected');
+      const chips = items.slice(0,3).map(it=>{
+        const info = calTypeInfo(it.type);
+        const full = it.title + (it.detail ? ' · ' + it.detail : '');
+        return `<span class="calendar-event ${info.cls}" title="${escapeHtml(full)}">${info.icon} ${escapeHtml(it.title)}</span>`;
+      }).join('');
+      html += `<div class="${classes.join(' ')}" data-date="${ds}" title="${escapeHtml(items.map(x=>x.title).join(', ') || 'Sin fechas')}">
+        <div class="calendar-day-num">${d.getDate()}</div>
+        <div class="calendar-events">${chips}${items.length > 3 ? `<div class="calendar-more">+${items.length-3} más</div>` : ''}</div>
+      </div>`;
+    }
+    const grid = document.getElementById('calendarGrid');
+    grid.innerHTML = html;
+    grid.querySelectorAll('.calendar-day').forEach(el=>{
+      el.addEventListener('click', ()=>{ calendarSelected = el.dataset.date; renderCalendar(); });
+    });
+
+    const agendaItems = calendarItemsFor(calendarSelected);
+    const dateObj = new Date(calendarSelected + 'T00:00:00');
+    document.getElementById('calAgendaTitle').textContent = '📌 ' + dateObj.toLocaleDateString('es', {weekday:'long', day:'numeric', month:'long'});
+    const agenda = document.getElementById('calAgendaList');
+    if(agendaItems.length === 0){
+      agenda.innerHTML = '<div class="calendar-empty">No hay fechas para este día. Toca «Agregar en este día».</div>';
+    } else {
+      agenda.innerHTML = agendaItems.map(it=>{
+        const info = calTypeInfo(it.type);
+        const actions = it.source === 'event'
+          ? `<button class="icon-btn" data-cal-event="${it.eventId}" title="Abrir evento">↗</button>`
+          : `<button class="icon-btn" data-cal-edit="${it.id}" title="Editar fecha">✏️</button>
+             <button class="icon-btn" data-cal-del="${it.id}" title="Eliminar fecha">🗑️</button>`;
+        return `<div class="calendar-agenda-item">
+          <span class="cal-date">${String(it.date || '').slice(5).replace('-','/')}</span>
+          <span class="pill ${info.cls}">${info.icon} ${info.label}</span>
+          <span class="cal-title" title="${escapeHtml(it.title + (it.detail ? ' · ' + it.detail : ''))}">${escapeHtml(it.title)}${it.detail ? ` <small style="color:var(--text-faint)">· ${escapeHtml(it.detail)}</small>` : ''}${it.yearly ? ' <small style="color:var(--amber)">🔁 anual</small>' : ''}</span>
+          <span class="cal-actions">${actions}</span>
+        </div>`;
+      }).join('');
+      agenda.querySelectorAll('[data-cal-event]').forEach(b=> b.addEventListener('click', ()=> openEventModal(b.dataset.calEvent, false)));
+      agenda.querySelectorAll('[data-cal-edit]').forEach(b=> b.addEventListener('click', ()=> openCalendarModal(b.dataset.calEdit, calendarSelected)));
+      agenda.querySelectorAll('[data-cal-del]').forEach(b=> b.addEventListener('click', ()=> deleteCalendarDate(b.dataset.calDel)));
+    }
+  }
+
+  (function initCalendarControls(){
+    const presetSel = document.getElementById('calPreset');
+    LITURGICAL_PRESETS.forEach(p=>{
+      const opt = document.createElement('option');
+      opt.value = p.date; opt.textContent = p.title;
+      presetSel.appendChild(opt);
+    });
+    presetSel.addEventListener('change', ()=>{
+      const p = LITURGICAL_PRESETS.find(x=>x.date === presetSel.value);
+      if(!p) return;
+      const current = document.getElementById('calDate').value;
+      const year = current ? current.slice(0,4) : String(calendarYear);
+      document.getElementById('calDate').value = year + '-' + p.date;
+      document.getElementById('calTitle').value = p.title;
+      document.getElementById('calType').value = 'liturgico';
+      document.getElementById('calYearly').checked = true;
+    });
+    document.getElementById('calPrevBtn').addEventListener('click', ()=>{
+      calendarMonth--; if(calendarMonth < 0){ calendarMonth = 11; calendarYear--; }
+      renderCalendar();
+    });
+    document.getElementById('calNextBtn').addEventListener('click', ()=>{
+      calendarMonth++; if(calendarMonth > 11){ calendarMonth = 0; calendarYear++; }
+      renderCalendar();
+    });
+    document.getElementById('calTodayBtn').addEventListener('click', ()=>{
+      const now = new Date();
+      calendarYear = now.getFullYear(); calendarMonth = now.getMonth(); calendarSelected = localISODate(now);
+      renderCalendar();
+    });
+    document.getElementById('calAddBtn').addEventListener('click', ()=> openCalendarModal(null, calendarSelected));
+    document.getElementById('calAddForDayBtn').addEventListener('click', ()=> openCalendarModal(null, calendarSelected));
+    document.getElementById('calSaveBtn').addEventListener('click', saveCalendarModal);
+    document.getElementById('calDeleteBtn').addEventListener('click', ()=>{ if(calendarEditingId) deleteCalendarDate(calendarEditingId); });
+  })();
+
   /* ======================= INICIO (panel resumen) ======================= */
   function daysUntil(dateStr){
     const t = new Date(); t.setHours(0,0,0,0);
@@ -10318,18 +10724,7 @@ Así, tal cual la tengas escrita"></textarea>
       return `<div class="home-alert">⏰ <div><b>${when}:</b> ${eventoTipoLabel(ev.tipo)} — ${escapeHtml(ev.titulo)}${ev.horaInicio?' a las '+ev.horaInicio:''}${ev.lugar?' · '+escapeHtml(ev.lugar):''}</div></div>`;
     }).join('');
 
-    const evBox = document.getElementById('dashProximoEvento');
-    if(proximos.length===0){
-      evBox.innerHTML = '<div class="dash-empty">No hay eventos próximos.</div>';
-      evBox.onclick = null; evBox.style.cursor = 'default';
-    } else {
-      const ev = proximos[0];
-      const dias = daysUntil(ev.fecha);
-      const cuando = dias===0?'Hoy':dias===1?'Mañana':`En ${dias} días`;
-      evBox.innerHTML = `<div class="big-num">${cuando}</div><div style="margin-top:4px;">${eventoTipoLabel(ev.tipo)} — ${escapeHtml(ev.titulo)}</div><div style="color:var(--text-dim); font-size:12px;">${ev.fecha}${ev.horaInicio?' · '+ev.horaInicio:''}${ev.lugar?' · '+escapeHtml(ev.lugar):''}</div>`;
-      evBox.onclick = ()=>{ document.querySelector('[data-view="eventos"]').click(); openEventModal(ev.id, false); };
-      evBox.style.cursor = 'pointer';
-    }
+    renderCalendar();
 
     const tBox = document.getElementById('dashTareas');
     const pendientes = (state.tasks||[]).filter(t=>t.estado==='pendiente');
@@ -10349,20 +10744,10 @@ Así, tal cual la tengas escrita"></textarea>
     };
     tBox.style.cursor = 'pointer';
 
-    const fBox = document.getElementById('dashFavoritas');
-    const favs = (state.songs||[]).filter(s=>s.favorite);
-    if(favs.length===0){
-      fBox.innerHTML = '<div class="dash-empty">Marca canciones con ⭐ para verlas aquí.</div>';
-    } else {
-      fBox.innerHTML = favs.slice(0,5).map(s=>`<div class="dash-row"><span class="dash-link" data-song="${s.id}">${escapeHtml(s.title)}</span><span style="color:var(--text-faint); font-size:11.5px;">${escapeHtml(s.key||'')}</span></div>`).join('');
-      fBox.querySelectorAll('[data-song]').forEach(el=>{
-        el.addEventListener('click', ()=>{ document.querySelector('[data-view="musica"]').click(); openDetail(el.dataset.song, false); });
-      });
-    }
-
     document.getElementById('dashStats').innerHTML = `
       <div class="dash-row"><span>🎼 Canciones</span><span>${(state.songs||[]).length}</span></div>
       <div class="dash-row"><span>📅 Eventos próximos</span><span>${proximos.length}</span></div>
+      <div class="dash-row"><span>🗓️ Fechas guardadas</span><span>${(state.calendar||[]).length}</span></div>
       <div class="dash-row"><span>👥 Integrantes activos</span><span>${(state.members||[]).filter(m=>m.estado==='activo').length}</span></div>
       <div class="dash-row"><span>📋 Listas</span><span>${(state.playlists||[]).length}</span></div>
     `;
@@ -10951,7 +11336,7 @@ Así, tal cual la tengas escrita"></textarea>
   }
 
   /* ======================= VERSIÓN NUEVA DEL CÓDIGO (caché de celulares) ======================= */
-  const BUILD_VERSION = '2026-11-26-b14';
+  const BUILD_VERSION = '2026-11-26-b15';
   async function checkForNewBuild(){
     try{
       if(!/^https?:$/.test(location.protocol) || !/github\.io$/.test(location.hostname)) return;
