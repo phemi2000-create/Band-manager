@@ -730,6 +730,40 @@
   .tuner-ref-btn.playing{background:var(--amber); border-color:var(--amber); color:#20160A;}
   .tuner-ref-btn.playing small{color:#20160A; opacity:.75;}
   .tuner-note-hint{font-size:11px; color:var(--text-faint); margin-top:20px;}
+  .tuner-tabs{display:flex; gap:6px; justify-content:center; margin:4px 0 22px;}
+  .tuner-tab{
+    background:var(--ink-3); border:1px solid var(--border); color:var(--text-dim);
+    padding:8px 14px; border-radius:999px; font-size:12.5px; font-weight:600;
+  }
+  .tuner-tab.active{background:var(--amber); border-color:var(--amber); color:#20160A;}
+  .tuner-note{
+    font-family:var(--font-display); font-size:76px; font-weight:700; line-height:1;
+    color:var(--text); margin:6px 0 4px;
+  }
+  .tuner-note.in-tune{color:#5FD39A;}
+  .tuner-freq{font-family:var(--font-mono); font-size:12.5px; color:var(--text-dim); min-height:18px;}
+  .tuner-meter{
+    position:relative; height:34px; margin:22px auto 10px; max-width:360px;
+    border-radius:999px; overflow:hidden;
+    background:linear-gradient(90deg, var(--rose-dim) 0%, var(--rose-dim) 32%, var(--teal-dim) 46%, var(--teal-dim) 54%, var(--rose-dim) 68%, var(--rose-dim) 100%);
+    border:1px solid var(--border);
+  }
+  .tuner-meter-center{position:absolute; left:50%; top:0; bottom:0; width:2px; background:var(--text); opacity:.65; transform:translateX(-1px);}
+  .tuner-needle{
+    position:absolute; top:2px; bottom:2px; left:50%; width:4px; border-radius:3px;
+    background:var(--text); box-shadow:0 0 8px rgba(0,0,0,.5);
+    transform:translateX(-2px); transition:left .08s linear, background .12s;
+  }
+  .tuner-needle.in-tune{background:#5FD39A;}
+  .tuner-cents{font-family:var(--font-mono); font-size:13px; color:var(--text-dim); min-height:20px;}
+  .tuner-mic-actions{display:flex; gap:10px; justify-content:center; margin-top:18px;}
+  .tuner-string-row{display:flex; flex-wrap:wrap; gap:6px; justify-content:center; margin-top:22px;}
+  .tuner-string-btn{
+    font-family:var(--font-mono); font-size:12px; font-weight:700;
+    padding:7px 11px; border-radius:8px;
+    background:var(--ink-3); border:1px solid var(--border); color:var(--text-dim);
+  }
+  .tuner-string-btn.active{background:var(--teal-dim); border-color:var(--teal); color:var(--text);}
 
   /* ---------- Metrónomo ---------- */
   .metro-bpm-row{display:flex; align-items:center; justify-content:center; gap:22px; margin-bottom:6px;}
@@ -1039,14 +1073,37 @@
     <!-- ---------------- VISTA: AFINADOR ---------------- -->
     <section class="view" id="view-afinador" hidden>
       <div class="tuner-wrap">
-        <div class="tuner-ref-title">🎸 Tonos de referencia para afinar al oído</div>
-        <p class="tuner-note-hint" style="margin-top:0; margin-bottom:22px;">
-          Toca una cuerda abajo, compárala con la de tu guitarra y ajusta la clavija hasta que suenen igual.
-          Vuelve a tocar el mismo botón (o "Detener") para apagarla.
-        </p>
-        <div class="tuner-ref-grid" id="tunerRefGrid"></div>
-        <button class="btn" id="tunerStopAllBtn" style="margin-top:20px;">⏹️ Detener</button>
-        <p class="tuner-note-hint">Esta función reproduce sonido — no usa el micrófono, así que funciona en cualquier navegador sin pedir permisos.</p>
+        <div class="tuner-ref-title">🎸 Afinador de guitarra</div>
+        <div class="tuner-tabs">
+          <button type="button" class="tuner-tab active" id="tunerTabMic">🎤 Micrófono</button>
+          <button type="button" class="tuner-tab" id="tunerTabRef">🔊 Referencia</button>
+        </div>
+
+        <div id="tunerMicPane">
+          <div class="tuner-note" id="micNote">—</div>
+          <div class="tuner-freq" id="micFreq">Toca una cuerda y mantenla sonando</div>
+          <div class="tuner-meter">
+            <div class="tuner-meter-center"></div>
+            <div class="tuner-needle" id="micNeedle"></div>
+          </div>
+          <div class="tuner-cents" id="micCents">—</div>
+          <div class="tuner-mic-actions">
+            <button type="button" class="btn primary" id="micStartBtn">🎤 Activar micrófono</button>
+            <button type="button" class="btn" id="micStopBtn" hidden>⏹️ Detener</button>
+          </div>
+          <div class="tuner-string-row" id="tunerStringRow"></div>
+          <p class="tuner-note-hint">Afinación estándar (E A D G B E). Elegí una cuerda para ver si está alta o baja, o dejá “Auto” para detectar cualquier nota.</p>
+        </div>
+
+        <div id="tunerRefPane" hidden>
+          <p class="tuner-note-hint" style="margin-top:0; margin-bottom:22px;">
+            Toca una cuerda abajo, compárala con la de tu guitarra y ajusta la clavija hasta que suenen igual.
+            Vuelve a tocar el mismo botón (o "Detener") para apagarla.
+          </p>
+          <div class="tuner-ref-grid" id="tunerRefGrid"></div>
+          <button class="btn" id="tunerStopAllBtn" style="margin-top:20px;">⏹️ Detener</button>
+          <p class="tuner-note-hint">Esta función reproduce sonido — funciona en cualquier navegador sin pedir permisos.</p>
+        </div>
       </div>
     </section>
 
@@ -10235,6 +10292,7 @@ Así, tal cual la tengas escrita"></textarea>
   let refCtx = null, refOscs = [], refEnvGain = null, refFilter = null, refPluckInterval = null, refPlayingMidi = null;
 
   function stopTuner(){
+    stopMicTuner();
     if(refPluckInterval){ clearInterval(refPluckInterval); refPluckInterval = null; }
     if(refOscs.length && refCtx){
       try{
@@ -10306,6 +10364,173 @@ Así, tal cual la tengas escrita"></textarea>
   document.getElementById('tunerStopAllBtn').addEventListener('click', stopTuner);
   window.addEventListener('beforeunload', stopTuner);
   renderTunerStrings();
+
+  /* ======================= AFINADOR: MICRÓFONO ======================= */
+  let micStream = null, micCtx = null, micAnalyser = null, micBuf = null, micDiff = null, micNorm = null, micTimer = null;
+  let micActive = false, micTargetMidi = null, micLastSound = 0, micStable = 0, micCentsSmooth = 0;
+
+  function resetMicDisplay(){
+    const n = document.getElementById('micNote');
+    if(n){ n.textContent = '—'; n.classList.remove('in-tune'); }
+    const f = document.getElementById('micFreq'); if(f) f.textContent = 'Toca una cuerda y mantenla sonando';
+    const c = document.getElementById('micCents'); if(c) c.textContent = '—';
+    const needle = document.getElementById('micNeedle');
+    if(needle){ needle.style.left = '50%'; needle.classList.remove('in-tune'); }
+    micStable = 0; micCentsSmooth = 0;
+  }
+
+  // YIN: autocorrelation normalizada. Detecta la fundamental incluso con armónicos fuertes.
+  function yinPitch(buf, sampleRate){
+    const N = buf.length;
+    let mean = 0;
+    for(let i=0;i<N;i++) mean += buf[i];
+    mean /= N;
+    let rms = 0;
+    for(let i=0;i<N;i++){ const v = buf[i]-mean; buf[i] = v; rms += v*v; }
+    rms = Math.sqrt(rms/N);
+    if(rms < 0.006) return null;
+
+    const tauMin = Math.max(2, Math.floor(sampleRate/1200));
+    const tauMax = Math.min(micDiff.length-1, Math.floor(sampleRate/75), N-2);
+    micDiff[0] = 0;
+    for(let tau=1; tau<=tauMax; tau++){
+      let sum = 0;
+      for(let i=0;i<N-tau;i++){ const d = buf[i]-buf[i+tau]; sum += d*d; }
+      micDiff[tau] = sum/(N-tau);
+    }
+    let running = 0;
+    for(let tau=1; tau<=tauMax; tau++){
+      running += micDiff[tau];
+      micNorm[tau] = running > 0 ? micDiff[tau]*tau/running : 1;
+    }
+    // YIN elige el PRIMER mínimo local por debajo del umbral (evita caer en el doble del período).
+    let bestTau = -1, bestVal = Infinity;
+    for(let tau=tauMin; tau<tauMax; tau++){
+      if(micNorm[tau] < micNorm[tau-1] && micNorm[tau] <= micNorm[tau+1] && micNorm[tau] < bestVal){
+        bestVal = micNorm[tau]; bestTau = tau;
+        if(bestVal < 0.15) break;
+      }
+    }
+    if(bestTau < 0 || bestVal > 0.22) return null;
+    const d0 = micDiff[bestTau-1], d1 = micDiff[bestTau], d2 = micDiff[bestTau+1] !== undefined ? micDiff[bestTau+1] : d1;
+    const den = d0 - 2*d1 + d2;
+    const shift = den !== 0 ? 0.5*(d0-d2)/den : 0;
+    const tau = bestTau + Math.max(-1, Math.min(1, shift));
+    if(!(tau > 0)) return null;
+    return sampleRate/tau;
+  }
+
+  function updateMic(){
+    if(!micActive || !micAnalyser) return;
+    micAnalyser.getFloatTimeDomainData(micBuf);
+    const freq = yinPitch(micBuf, micCtx.sampleRate);
+    if(!freq || freq < 70 || freq > 1300){
+      if(Date.now() - micLastSound > 600) resetMicDisplay();
+      return;
+    }
+    micLastSound = Date.now();
+    let midi = Math.round(69 + 12*Math.log2(freq/440));
+    midi = Math.max(28, Math.min(88, midi));
+    if(micTargetMidi !== null){
+      while(midi - micTargetMidi > 6) midi -= 12;
+      while(micTargetMidi - midi > 6) midi += 12;
+    }
+    const cents = 1200*Math.log2(freq/midiToFreq(midi));
+    micStable++;
+    if(micStable < 3) return;
+    micCentsSmooth = micCentsSmooth ? micCentsSmooth*0.65 + cents*0.35 : cents;
+    const name = SHARPS[((midi%12)+12)%12] + (Math.floor(midi/12)-1);
+    const inTune = Math.abs(micCentsSmooth) < 6;
+    const noteEl = document.getElementById('micNote');
+    noteEl.textContent = name; noteEl.classList.toggle('in-tune', inTune);
+    document.getElementById('micFreq').textContent = freq.toFixed(1) + ' Hz · objetivo ' + name;
+    const needle = document.getElementById('micNeedle');
+    needle.style.left = Math.max(0, Math.min(100, 50 + micCentsSmooth)) + '%';
+    needle.classList.toggle('in-tune', inTune);
+    const rounded = Math.round(micCentsSmooth);
+    document.getElementById('micCents').textContent = inTune
+      ? '✓ Afinada (' + (rounded>=0?'+':'') + rounded + ' cents)'
+      : (micCentsSmooth > 0
+          ? 'La cuerda está alta → aflojá la clavija (' + rounded + ' cents)'
+          : 'La cuerda está baja → apretá la clavija (' + rounded + ' cents)');
+  }
+
+  function stopMicTuner(){
+    micActive = false;
+    if(micTimer){ clearInterval(micTimer); micTimer = null; }
+    if(micStream){ try{ micStream.getTracks().forEach(t=>t.stop()); }catch(e){} micStream = null; }
+    if(micCtx){ try{ micCtx.close(); }catch(e){} micCtx = null; }
+    micAnalyser = null; micBuf = null; micDiff = null; micNorm = null;
+    const start = document.getElementById('micStartBtn'); if(start) start.hidden = false;
+    const stop = document.getElementById('micStopBtn'); if(stop) stop.hidden = true;
+    resetMicDisplay();
+  }
+
+  async function startMicTuner(){
+    if(micActive) return;
+    if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
+      toast('⚠️ El micrófono no está disponible aquí. Usá la pestaña Referencia.');
+      return;
+    }
+    try{
+      micStream = await navigator.mediaDevices.getUserMedia({
+        audio:{ echoCancellation:false, noiseSuppression:false, autoGainControl:false }
+      });
+    }catch(e){
+      toast('⚠️ No se pudo usar el micrófono. Revisá los permisos del sitio.');
+      return;
+    }
+    try{
+      micCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if(micCtx.state === 'suspended') await micCtx.resume();
+      const src = micCtx.createMediaStreamSource(micStream);
+      micAnalyser = micCtx.createAnalyser();
+      micAnalyser.fftSize = 2048;
+      micAnalyser.smoothingTimeConstant = 0;
+      src.connect(micAnalyser);
+      micBuf = new Float32Array(micAnalyser.fftSize);
+      micDiff = new Float32Array(Math.floor(micCtx.sampleRate/75) + 2);
+      micNorm = new Float32Array(micDiff.length);
+    }catch(e){
+      stopMicTuner();
+      toast('⚠️ No se pudo iniciar el audio del micrófono');
+      return;
+    }
+    micActive = true;
+    micLastSound = Date.now();
+    document.getElementById('micStartBtn').hidden = true;
+    document.getElementById('micStopBtn').hidden = false;
+    document.getElementById('micFreq').textContent = 'Escuchando…';
+    micTimer = setInterval(updateMic, 70);
+  }
+
+  function renderTunerStringButtons(){
+    const wrap = document.getElementById('tunerStringRow');
+    const opts = [{label:'Auto', midi:null}].concat(CUERDAS_ESTANDAR.map(c=>({label:c.label, midi:c.midi})));
+    wrap.innerHTML = opts.map(o=>
+      `<button type="button" class="tuner-string-btn ${o.midi===micTargetMidi?'active':''}" data-target="${o.midi===null?'':o.midi}">${o.label}</button>`
+    ).join('');
+    wrap.querySelectorAll('[data-target]').forEach(b=>{
+      b.addEventListener('click', ()=>{
+        micTargetMidi = b.dataset.target === '' ? null : Number(b.dataset.target);
+        renderTunerStringButtons();
+        resetMicDisplay();
+      });
+    });
+  }
+  function switchTunerTab(which){
+    const mic = which === 'mic';
+    document.getElementById('tunerTabMic').classList.toggle('active', mic);
+    document.getElementById('tunerTabRef').classList.toggle('active', !mic);
+    document.getElementById('tunerMicPane').hidden = !mic;
+    document.getElementById('tunerRefPane').hidden = mic;
+    stopTuner();
+  }
+  document.getElementById('tunerTabMic').addEventListener('click', ()=>switchTunerTab('mic'));
+  document.getElementById('tunerTabRef').addEventListener('click', ()=>switchTunerTab('ref'));
+  document.getElementById('micStartBtn').addEventListener('click', startMicTuner);
+  document.getElementById('micStopBtn').addEventListener('click', stopMicTuner);
+  renderTunerStringButtons();
 
   /* ======================= METRÓNOMO ======================= */
   let metroBpm = 100;
@@ -10555,7 +10780,7 @@ Así, tal cual la tengas escrita"></textarea>
   }
 
   /* ======================= VERSIÓN NUEVA DEL CÓDIGO (caché de celulares) ======================= */
-  const BUILD_VERSION = '2026-11-26-b10';
+  const BUILD_VERSION = '2026-11-26-b11';
   async function checkForNewBuild(){
     try{
       if(!/^https?:$/.test(location.protocol) || !/github\.io$/.test(location.hostname)) return;
