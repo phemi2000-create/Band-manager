@@ -513,7 +513,6 @@
   .calendar-day:hover{border-color:var(--amber-2); background:var(--surface-3);}
   .calendar-day:active{transform:scale(.98);}
   .calendar-day.other{opacity:.42;}
-  .calendar-day.today{border-color:var(--amber); box-shadow:inset 0 0 0 1px var(--amber);}
   .calendar-day.selected{background:rgba(229,165,66,.10); border-color:var(--amber);}
   .calendar-day.holiday,
   .calendar-day.holiday.selected{
@@ -521,9 +520,30 @@
     box-shadow:inset 0 0 0 1px rgba(229,72,77,.35);
   }
   .calendar-day.holiday:hover{border-color:#FF6B6B; background:rgba(229,72,77,.22);}
+  .calendar-day.today,
+  .calendar-day.today.selected{
+    border-color:#35C759; background:rgba(53,199,89,.10);
+    box-shadow:inset 0 0 0 1px #35C759, 0 0 0 1px rgba(53,199,89,.22);
+  }
+  .calendar-day.today:hover{border-color:#6EE787; background:rgba(53,199,89,.18);}
+  .calendar-day.holiday.today,
+  .calendar-day.holiday.today.selected{
+    border-color:#35C759;
+    background:linear-gradient(160deg, rgba(229,72,77,.18), rgba(53,199,89,.10));
+    box-shadow:inset 0 0 0 2px #35C759;
+  }
+  .calendar-day.holiday.today:hover{border-color:#6EE787; background:linear-gradient(160deg, rgba(229,72,77,.22), rgba(53,199,89,.18));}
   .calendar-day-num{font-family:var(--font-mono); font-size:12.5px; font-weight:700; font-variant-numeric:tabular-nums;}
-  .calendar-day.today .calendar-day-num{color:var(--amber);}
   .calendar-day.holiday .calendar-day-num{color:#FFB4B6;}
+  .calendar-day.today .calendar-day-num,
+  .calendar-day.holiday.today .calendar-day-num{color:#7BE495;}
+  .cal-today-icon{
+    display:inline-flex; align-items:center; justify-content:center; gap:3px;
+    min-width:46px; height:26px; padding:0 6px; margin-right:4px;
+    border-radius:8px; border:1px solid rgba(53,199,89,.45); background:rgba(53,199,89,.14);
+    color:#7BE495; font-family:var(--font-mono); font-size:12px; font-weight:700;
+    vertical-align:middle;
+  }
   .calendar-events{margin-top:4px; display:flex; flex-direction:column; gap:3px;}
   .calendar-event{
     font-size:10.5px; line-height:1.25; padding:2px 5px; border-radius:6px;
@@ -1138,7 +1158,7 @@
       <div class="calendar-panel" id="calendarPanel">
         <div class="calendar-head">
           <div>
-            <h4>📅 Calendario de la banda</h4>
+            <h4><span id="calTodayIcon" class="cal-today-icon">📅</span> Calendario de la banda</h4>
             <p>Cumpleaños, fechas litúrgicas, festivos de Colombia y cualquier otra fecha. Los cumpleaños y fechas propias se recuerdan un día antes.</p>
           </div>
           <div class="calendar-toolbar">
@@ -1152,6 +1172,7 @@
         <div id="calReminderBox" class="calendar-reminder-box"></div>
         <div class="calendar-grid" id="calendarGrid"></div>
         <div class="calendar-legend">
+          <span><i style="background:#35C759;"></i>Hoy</span>
           <span><i style="background:#E5A542;"></i>Cumpleaños</span>
           <span><i style="background:#8B7CF6;"></i>Litúrgico</span>
           <span><i style="background:var(--teal);"></i>Eventos de la banda</span>
@@ -10938,7 +10959,13 @@ Así, tal cual la tengas escrita"></textarea>
       ? tomorrowRecs.map(c=>`<div class="calendar-reminder">🔔 <b>Mañana (${tomorrowLabel}):</b> ${reminderLabel(c)}</div>`).join('')
       : '';
 
-    const todayStr = localISODate(new Date());
+    const realToday = new Date();
+    const todayStr = localISODate(realToday);
+    const todayIcon = document.getElementById('calTodayIcon');
+    if(todayIcon){
+      todayIcon.textContent = '📅 ' + realToday.getDate();
+      todayIcon.title = 'Hoy: ' + realToday.toLocaleDateString('es', {weekday:'long', day:'numeric', month:'long', year:'numeric'});
+    }
     const firstDow = (new Date(calendarYear, calendarMonth, 1).getDay() + 6) % 7; // lunes = 0
     const daysInMonth = new Date(calendarYear, calendarMonth+1, 0).getDate();
     const totalCells = Math.ceil((firstDow + daysInMonth) / 7) * 7;
@@ -11044,6 +11071,15 @@ Así, tal cual la tengas escrita"></textarea>
     document.getElementById('calSaveBtn').addEventListener('click', saveCalendarModal);
     document.getElementById('calDeleteBtn').addEventListener('click', ()=>{ if(calendarEditingId) deleteCalendarDate(calendarEditingId); });
   })();
+
+  // Si la app queda abierta al pasar de día, actualiza el ícono y el recuadro de "hoy".
+  let calendarTodayStamp = localISODate(new Date());
+  setInterval(()=>{
+    const stamp = localISODate(new Date());
+    if(stamp === calendarTodayStamp) return;
+    calendarTodayStamp = stamp;
+    if(currentView === 'inicio') renderInicio();
+  }, 60000);
 
   /* ======================= INICIO (panel resumen) ======================= */
   function daysUntil(dateStr){
@@ -11681,7 +11717,7 @@ Así, tal cual la tengas escrita"></textarea>
   }
 
   /* ======================= VERSIÓN NUEVA DEL CÓDIGO (caché de celulares) ======================= */
-  const BUILD_VERSION = '2026-11-26-b17';
+  const BUILD_VERSION = '2026-11-26-b18';
   async function checkForNewBuild(){
     try{
       if(!/^https?:$/.test(location.protocol) || !/github\.io$/.test(location.hostname)) return;
