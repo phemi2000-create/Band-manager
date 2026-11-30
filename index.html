@@ -818,6 +818,9 @@
   .circle-penta-panel{margin-top:12px; border-top:1px solid var(--border); padding-top:12px;}
   .circle-penta-panel[hidden]{display:none;}
   .circle-penta-hint{font-size:11px; color:var(--text-faint); line-height:1.5; margin-bottom:10px;}
+  .circle-penta-section-title{font-size:11.5px; font-weight:700; margin:14px 0 6px;}
+  .circle-penta-section-title.mayor{color:var(--amber);}
+  .circle-penta-section-title.menor{color:var(--teal);}
   .circle-penta-item{background:var(--ink-3); border:1px solid var(--border); border-radius:8px; padding:9px 10px; margin-bottom:8px;}
   .circle-penta-head{display:flex; justify-content:space-between; align-items:baseline; gap:8px; font-size:12px;}
   .circle-penta-head .num{font-size:10px; color:var(--text-faint); font-weight:700;}
@@ -10736,37 +10739,43 @@ Así, tal cual la tengas escrita"></textarea>
     return `${k.sig.length} ${tipo}: ${k.sig.join(', ')}`;
   }
 
-  // Pentatónicas deducidas de los grados de la tonalidad (1-2-3-5-6 / 1-♭3-4-5-♭7 / 1-♭2-♭3-♭5-♭6).
-  function circlePentaFor(idx, k){
-    const quality = ['','m','m','','','m','dim'][idx];
-    const offsets = quality === 'dim' ? [0,1,2,4,5] : (quality === 'm' ? [0,2,3,4,6] : [0,1,2,4,5]);
-    const tipo = quality === 'dim' ? 'Pentatónica disminuida'
-               : (quality === 'm' ? 'Pentatónica menor' : 'Pentatónica mayor');
-    return {
-      tipo,
-      notas: offsets.map(o => k.scale[(idx + o) % k.scale.length])
-    };
+  // Pentatónicas con sostenidos: mayores (1-2-3-5-6) y menores (1-♭3-4-5-♭7) para cada acorde.
+  function circleNoteSemitone(note){
+    const equiv = {'E#':'F','B#':'C','Cb':'B','Fb':'E'};
+    const n = equiv[note] || FLAT_TO_SHARP[note] || note;
+    const found = noteIndexAny(n);
+    return found ? found.index : null;
   }
-
+  function circlePentaNotes(rootNote, tipo){
+    const root = circleNoteSemitone(rootNote);
+    if(root === null) return [];
+    const intervals = tipo === 'm' ? [0,3,5,7,10] : [0,2,4,7,9];
+    return intervals.map(i => SHARPS[(root + i) % 12]);
+  }
   function renderCirclePenta(k, chords){
     const panel = document.getElementById('circlePentaPanel');
     if(!panel) return;
-    panel.innerHTML = `
-      <div class="circle-penta-hint">
-        Mayores: 1-2-3-5-6 · menores: 1-♭3-4-5-♭7 · disminuida: 1-♭2-♭3-♭5-♭6.<br>
-        Todas usan las notas de la tonalidad seleccionada.
-      </div>
-      ${chords.map((c, idx)=>{
-        const p = circlePentaFor(idx, k);
+    const renderGroup = (cls, titulo, tipo)=>`
+      <div class="circle-penta-section-title ${cls}">${titulo}</div>
+      ${chords.map(c=>{
+        const notas = circlePentaNotes(c.root, tipo);
         return `
           <div class="circle-penta-item">
             <div class="circle-penta-head">
               <span><span class="num">${c.num}</span><span class="ch">${escapeHtml(c.ch)}</span></span>
-              <span class="circle-penta-type">${p.tipo}</span>
+              <span class="circle-penta-type">${tipo === 'm' ? 'menor' : 'mayor'}</span>
             </div>
-            <div class="circle-penta-notes">${p.notas.map(n=>`<span>${escapeHtml(n)}</span>`).join('')}</div>
+            <div class="circle-penta-notes">${notas.map(n=>`<span>${escapeHtml(n)}</span>`).join('')}</div>
           </div>`;
       }).join('')}
+    `;
+    panel.innerHTML = `
+      <div class="circle-penta-hint">
+        Notas con sostenidos (♯). Mayores: 1-2-3-5-6 · menores: 1-♭3-4-5-♭7.<br>
+        Los nombres de los acordes conservan la armadura de la tonalidad.
+      </div>
+      ${renderGroup('mayor', '🟠 Pentatónicas mayores', 'M')}
+      ${renderGroup('menor', '🟢 Pentatónicas menores', 'm')}
     `;
   }
 
@@ -10779,7 +10788,8 @@ Así, tal cual la tengas escrita"></textarea>
     const numerals = ['I','ii','iii','IV','V','vi','vii°'];
     const chords = k.scale.map((n,idx)=>({
       num: numerals[idx],
-      ch: n + (qualities[idx]==='dim' ? '°' : qualities[idx])
+      ch: n + (qualities[idx]==='dim' ? '°' : qualities[idx]),
+      root: n
     }));
 
     document.getElementById('circleInfoPanel').innerHTML = `
@@ -10800,7 +10810,7 @@ Así, tal cual la tengas escrita"></textarea>
         ${chords.map(c=>`<div class="circle-chord-chip"><div class="num">${c.num}</div><div class="ch">${escapeHtml(c.ch)}</div></div>`).join('')}
       </div>
       <button type="button" class="btn sm ghost" id="circlePentaBtn" style="margin-top:12px;">
-        ${circlePentaOpen ? '🎵 Ocultar escalas pentatónicas' : '🎵 Ver escalas pentatónicas'}
+        ${circlePentaOpen ? '🎵 Ocultar pentatónicas mayores y menores' : '🎵 Ver pentatónicas mayores y menores'}
       </button>
       <div class="circle-penta-panel" id="circlePentaPanel" ${circlePentaOpen ? '' : 'hidden'}></div>
     `;
@@ -10810,7 +10820,7 @@ Así, tal cual la tengas escrita"></textarea>
       circlePentaOpen = !circlePentaOpen;
       const panel = document.getElementById('circlePentaPanel');
       panel.hidden = !circlePentaOpen;
-      pentaBtn.textContent = circlePentaOpen ? '🎵 Ocultar escalas pentatónicas' : '🎵 Ver escalas pentatónicas';
+      pentaBtn.textContent = circlePentaOpen ? '🎵 Ocultar pentatónicas mayores y menores' : '🎵 Ver pentatónicas mayores y menores';
       if(circlePentaOpen) renderCirclePenta(k, chords);
     });
     if(circlePentaOpen) renderCirclePenta(k, chords);
@@ -10839,7 +10849,7 @@ Así, tal cual la tengas escrita"></textarea>
   }
 
   /* ======================= VERSIÓN NUEVA DEL CÓDIGO (caché de celulares) ======================= */
-  const BUILD_VERSION = '2026-11-26-b12';
+  const BUILD_VERSION = '2026-11-26-b13';
   async function checkForNewBuild(){
     try{
       if(!/^https?:$/.test(location.protocol) || !/github\.io$/.test(location.hostname)) return;
