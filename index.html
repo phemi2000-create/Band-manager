@@ -398,13 +398,6 @@
   .detail-artist{color:var(--text-dim); font-size:13.5px; margin-top:2px;}
   .detail-actions{display:flex; gap:8px; flex-wrap:wrap;}
 
-  .notes-box{
-    margin-top:16px; background:var(--ink-3); border:1px solid var(--border);
-    border-radius:var(--radius-s); padding:12px;
-  }
-  .notes-box label{font-size:11.5px; color:var(--text-dim); font-weight:600; display:block; margin-bottom:6px;}
-  .notes-box textarea{width:100%; background:transparent; border:none; color:var(--text); font-size:13.5px; resize:vertical; min-height:50px;}
-
   /* ---------- Coming soon panels ---------- */
   .roadmap-panel{
     border:1px solid var(--border); border-radius:var(--radius-l);
@@ -498,27 +491,24 @@
     min-height:100vh; min-height:100dvh;
     display:flex; flex-direction:column;
     margin-top:0;
-    padding:12px 16px calc(10px + env(safe-area-inset-bottom,0px));
+    padding:8px 16px calc(10px + env(safe-area-inset-bottom,0px));
   }
-  #modalDetail .modal-head{margin-bottom:6px; flex:none;}
+  #modalDetail .modal-head{margin-bottom:4px; flex:none;}
+  #modalDetail .modal-head > div{display:flex; align-items:baseline; gap:8px; flex-wrap:wrap;}
   #modalDetail .detail-title{font-size:18px;}
-  #modalDetail .detail-artist{font-size:12px;}
-  #modalDetail .detail-actions{margin-bottom:6px !important; gap:6px; flex:none; flex-wrap:nowrap; overflow-x:auto; padding-bottom:2px;}
-  #modalDetail .detail-actions .btn{padding:7px 10px; font-size:12px; flex:none;}
-  #modalDetail .key-box{margin-bottom:6px; padding:5px 8px; flex:none; background:var(--ink-3); border:1px solid var(--border); border-radius:var(--radius-s);}
-  #modalDetail .key-box summary{font-size:11.5px; color:var(--text-dim); font-weight:600; cursor:pointer; list-style:none;}
+  #modalDetail .detail-artist{font-size:11.5px; margin-top:0;}
+  #modalDetail .detail-actions{margin-bottom:4px !important; gap:6px; flex:none; flex-wrap:nowrap; overflow-x:auto; padding-bottom:2px;}
+  #modalDetail .detail-actions .btn{padding:6px 9px; font-size:12px; flex:none;}
+  #modalDetail .key-box{margin-bottom:4px; padding:3px 8px; flex:none; background:var(--ink-3); border:1px solid var(--border); border-radius:var(--radius-s);}
+  #modalDetail .key-box summary{font-size:11px; color:var(--text-dim); font-weight:600; cursor:pointer; list-style:none;}
   #modalDetail .key-box summary::-webkit-details-marker{display:none;}
   #modalDetail .key-box[open] .transpose-bar{margin-top:6px;}
   #modalDetail .transpose-bar{padding:5px 10px; margin-bottom:6px; flex:none;}
   #modalDetail .transpose-chips-row{margin-bottom:6px; flex:none;}
   #modalDetail .t-chip{min-width:26px; padding:4px 5px;}
   #detailSheet{flex:none; min-height:0; display:flex; flex-direction:column;}
-  #modalDetail .notes-box{margin-top:6px; padding:6px 8px; flex:none;}
-  #modalDetail .notes-box summary{font-size:11.5px; color:var(--text-dim); font-weight:600; cursor:pointer; list-style:none;}
-  #modalDetail .notes-box summary::-webkit-details-marker{display:none;}
-  #modalDetail .notes-box textarea{min-height:32px; margin-top:6px;}
   #sheetContent.auto-scroll{
-    flex:none; height:80vh; height:80dvh; max-height:none;
+    flex:none; height:88vh; height:88dvh; max-height:none;
     overflow-y:auto; padding:18px 20px;
     scrollbar-width:thin;
   }
@@ -1492,10 +1482,6 @@ Así, tal cual la tengas escrita"></textarea>
     <!-- Vista tipo cancionero (modo lectura) -->
     <div id="detailSheet">
       <div class="sheet" id="sheetContent"></div>
-      <details class="notes-box" id="notesDetails">
-        <summary>📝 Notas personales</summary>
-        <textarea id="detailNotes" placeholder="Anota lo que quieras recordar de esta canción..."></textarea>
-      </details>
       <div id="detailRefLinkWrap" style="margin-top:10px; font-size:12.5px; color:var(--text-dim);"></div>
     </div>
   </div>
@@ -8906,7 +8892,6 @@ Así, tal cual la tengas escrita"></textarea>
     document.getElementById('detailKeyDisplay').textContent = transposeKey(s.key, s.transpose||0) || '—';
     document.getElementById('detailBpmDisplay').textContent = s.bpm ? s.bpm + ' BPM' : '';
     document.getElementById('detailFavBtn').classList.toggle('is-fav', !!s.favorite);
-    document.getElementById('detailNotes').value = s.notes || '';
 
     const manage = canManage();
     document.getElementById('detailEditBtn').style.display = manage ? '' : 'none';
@@ -9016,13 +9001,6 @@ Así, tal cual la tengas escrita"></textarea>
     renderTransposeChips(s);
     renderSongs();
   }
-
-  document.getElementById('detailNotes').addEventListener('change', (e)=>{
-    const s = state.songs.find(x=>x.id===detailId);
-    if(!s) return;
-    s.notes = e.target.value;
-    saveState();
-  });
 
   document.getElementById('detailFavBtn').addEventListener('click', ()=>{
     const s = state.songs.find(x=>x.id===detailId);
@@ -10570,7 +10548,7 @@ Así, tal cual la tengas escrita"></textarea>
   }
 
   /* ======================= VERSIÓN NUEVA DEL CÓDIGO (caché de celulares) ======================= */
-  const BUILD_VERSION = '2026-11-26-b8';
+  const BUILD_VERSION = '2026-11-26-b9';
   async function checkForNewBuild(){
     try{
       if(!/^https?:$/.test(location.protocol) || !/github\.io$/.test(location.hostname)) return;
