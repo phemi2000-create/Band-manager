@@ -466,6 +466,21 @@
     border:1px solid var(--ink-4); border-left:3px solid var(--amber);
     border-radius:var(--radius-s); padding:12px 14px; margin-bottom:18px; font-size:13.5px;
   }
+  .home-alert.recordatorio{
+    background:linear-gradient(90deg, rgba(139,124,246,.16), rgba(139,124,246,0));
+    border-left-color:#8B7CF6; margin-bottom:8px;
+  }
+  .calendar-reminder-box:empty{display:none;}
+  .calendar-reminder-box{
+    display:flex; flex-wrap:wrap; gap:8px; margin:10px 0 12px;
+  }
+  .calendar-reminder{
+    display:flex; align-items:center; gap:6px;
+    background:rgba(139,124,246,.12); border:1px solid rgba(139,124,246,.38);
+    border-left:3px solid #8B7CF6; border-radius:var(--radius-s);
+    padding:8px 11px; font-size:11.5px; color:var(--text);
+  }
+  .calendar-reminder b{color:#C9C1FF;}
   .dash-grid{display:grid; grid-template-columns:repeat(auto-fit, minmax(220px,1fr)); gap:14px; margin-bottom:24px;}
   .dash-card{background:var(--ink-2); border:1px solid var(--border); border-radius:var(--radius-m); padding:16px;}
   .dash-card-label{font-size:10.5px; font-weight:600; color:var(--text-dim); text-transform:uppercase; letter-spacing:.06em; margin-bottom:10px;}
@@ -500,8 +515,15 @@
   .calendar-day.other{opacity:.42;}
   .calendar-day.today{border-color:var(--amber); box-shadow:inset 0 0 0 1px var(--amber);}
   .calendar-day.selected{background:rgba(229,165,66,.10); border-color:var(--amber);}
+  .calendar-day.holiday,
+  .calendar-day.holiday.selected{
+    border-color:#E5484D; background:linear-gradient(160deg, rgba(229,72,77,.16), var(--surface-2));
+    box-shadow:inset 0 0 0 1px rgba(229,72,77,.35);
+  }
+  .calendar-day.holiday:hover{border-color:#FF6B6B; background:rgba(229,72,77,.22);}
   .calendar-day-num{font-family:var(--font-mono); font-size:12.5px; font-weight:700; font-variant-numeric:tabular-nums;}
   .calendar-day.today .calendar-day-num{color:var(--amber);}
+  .calendar-day.holiday .calendar-day-num{color:#FFB4B6;}
   .calendar-events{margin-top:4px; display:flex; flex-direction:column; gap:3px;}
   .calendar-event{
     font-size:10.5px; line-height:1.25; padding:2px 5px; border-radius:6px;
@@ -512,10 +534,12 @@
   .calendar-event.liturgico{border-left-color:#8B7CF6; color:#C9C1FF;}
   .calendar-event.grupo{border-left-color:var(--teal); color:#A7DCD2;}
   .calendar-event.otro{border-left-color:#C1554A; color:#E5A5A0;}
+  .calendar-event.festivo{border-left-color:#E5484D; color:#FFB4B6; background:rgba(229,72,77,.13); font-weight:600;}
   .pill.cumpleanos{color:#F0D19B; border-color:rgba(229,165,66,.35); background:rgba(229,165,66,.10);}
   .pill.liturgico{color:#C9C1FF; border-color:rgba(139,124,246,.35); background:rgba(139,124,246,.10);}
   .pill.grupo{color:#A7DCD2; border-color:rgba(76,154,143,.4); background:rgba(76,154,143,.10);}
   .pill.otro{color:#E5A5A0; border-color:rgba(193,85,74,.4); background:rgba(193,85,74,.10);}
+  .pill.festivo{color:#FFB4B6; border-color:rgba(229,72,77,.55); background:rgba(229,72,77,.16);}
   .calendar-more{font-size:10px; color:var(--text-faint); padding-left:4px;}
   .calendar-legend{display:flex; gap:12px; flex-wrap:wrap; margin-top:12px; font-size:10.5px; color:var(--text-dim);}
   .calendar-legend i{display:inline-block; width:9px; height:9px; border-radius:3px; margin-right:5px;}
@@ -1115,7 +1139,7 @@
         <div class="calendar-head">
           <div>
             <h4>📅 Calendario de la banda</h4>
-            <p>Cumpleaños, fechas litúrgicas fijas y móviles (Pascua, Adviento…) y cualquier otra fecha. Toca un día para ver o agregar.</p>
+            <p>Cumpleaños, fechas litúrgicas, festivos de Colombia y cualquier otra fecha. Los cumpleaños y fechas propias se recuerdan un día antes.</p>
           </div>
           <div class="calendar-toolbar">
             <button class="icon-btn" id="calPrevBtn" title="Mes anterior">◀</button>
@@ -1125,12 +1149,14 @@
             <button class="btn sm primary" id="calAddBtn">➕ Agregar fecha</button>
           </div>
         </div>
+        <div id="calReminderBox" class="calendar-reminder-box"></div>
         <div class="calendar-grid" id="calendarGrid"></div>
         <div class="calendar-legend">
           <span><i style="background:#E5A542;"></i>Cumpleaños</span>
           <span><i style="background:#8B7CF6;"></i>Litúrgico</span>
           <span><i style="background:var(--teal);"></i>Eventos de la banda</span>
           <span><i style="background:#C1554A;"></i>Otros</span>
+          <span><i style="background:#E5484D;"></i>Festivos de Colombia</span>
         </div>
         <div class="calendar-agenda">
           <div class="calendar-agenda-title">
@@ -10632,6 +10658,7 @@ Así, tal cual la tengas escrita"></textarea>
   const MESES_LARGOS = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
   const CAL_TYPE_INFO = {
     cumpleanos:{label:'Cumpleaños', icon:'🎂', cls:'cumpleanos'},
+    festivo:{label:'Festivo CO', icon:'🇨🇴', cls:'festivo'},
     liturgico:{label:'Litúrgico', icon:'⛪', cls:'liturgico'},
     grupo:{label:'Banda', icon:'🎸', cls:'grupo'},
     otro:{label:'Otro', icon:'📌', cls:'otro'}
@@ -10694,6 +10721,76 @@ Así, tal cual la tengas escrita"></textarea>
     });
   }
 
+  // Festivos de Colombia. Los marcados con emiliani se trasladan al lunes siguiente si no caen lunes.
+  const COLOMBIA_FIXED_HOLIDAYS = [
+    {key:'ano-nuevo', mmdd:'01-01', title:'Año Nuevo', emiliani:false},
+    {key:'reyes', mmdd:'01-06', title:'Día de los Reyes Magos', emiliani:true},
+    {key:'san-jose', mmdd:'03-19', title:'San José', emiliani:true},
+    {key:'trabajo', mmdd:'05-01', title:'Día del Trabajo', emiliani:false},
+    {key:'pedro-pablo', mmdd:'06-29', title:'San Pedro y San Pablo', emiliani:true},
+    {key:'independencia', mmdd:'07-20', title:'Día de la Independencia', emiliani:false},
+    {key:'boyaca', mmdd:'08-07', title:'Batalla de Boyacá', emiliani:false},
+    {key:'asuncion', mmdd:'08-15', title:'Asunción de la Virgen', emiliani:true},
+    {key:'raza', mmdd:'10-12', title:'Día de la Diversidad Étnica', emiliani:true},
+    {key:'todos-santos', mmdd:'11-01', title:'Todos los Santos', emiliani:true},
+    {key:'cartagena', mmdd:'11-11', title:'Día de Cartagena', emiliani:false},
+    {key:'inmaculada', mmdd:'12-08', title:'Inmaculada Concepción', emiliani:true},
+    {key:'navidad', mmdd:'12-25', title:'Navidad', emiliani:false}
+  ];
+  function nextMonday(date){
+    const d = new Date(date.getTime());
+    const dow = d.getDay(); // 0 = domingo, 1 = lunes
+    d.setDate(d.getDate() + (dow === 1 ? 0 : (8 - dow) % 7));
+    return d;
+  }
+  function colombiaHolidays(year){
+    const out = [];
+    const add = (key, title, date, notes)=> out.push({
+      id:'hol-' + year + '-' + key,
+      holidayKey:key,
+      title,
+      date:localISODate(date),
+      type:'festivo',
+      yearly:false,
+      source:'holiday',
+      notes:notes || 'Festivo en Colombia'
+    });
+    COLOMBIA_FIXED_HOLIDAYS.forEach(h=>{
+      const [m,d] = h.mmdd.split('-').map(Number);
+      const original = new Date(year, m-1, d);
+      const fecha = h.emiliani ? nextMonday(original) : original;
+      const trasladado = localISODate(fecha) !== localISODate(original);
+      add(h.key, h.title, fecha, trasladado
+        ? 'Ley Emiliani: se traslada al lunes (fecha original ' + h.mmdd.replace('-','/') + ')'
+        : 'Festivo en Colombia');
+    });
+    const easter = easterSunday(year);
+    add('jueves-santo','Jueves Santo',addDays(easter,-3),'Semana Santa');
+    add('viernes-santo','Viernes Santo',addDays(easter,-2),'Semana Santa');
+    add('ascension','Ascensión del Señor',nextMonday(addDays(easter,39)),'Ley Emiliani: lunes siguiente a la Ascensión');
+    add('corpus','Corpus Christi',nextMonday(addDays(easter,63)),'Ley Emiliani: lunes siguiente a Corpus Christi');
+    add('sagrado-corazon','Sagrado Corazón',nextMonday(addDays(easter,68)),'Ley Emiliani: lunes siguiente al Sagrado Corazón');
+    return out.sort((a,b)=> a.date.localeCompare(b.date));
+  }
+
+  // Evita mostrar dos veces la misma celebración cuando coincide con una fecha litúrgica.
+  const HOLIDAY_TITLE_ALIASES = {
+    'reyes':['Epifanía del Señor'],
+    'san-jose':['San José, esposo de la Virgen'],
+    'pedro-pablo':['San Pedro y San Pablo, apóstoles'],
+    'asuncion':['Asunción de la Virgen'],
+    'todos-santos':['Todos los Santos'],
+    'inmaculada':['Inmaculada Concepción'],
+    'navidad':['Navidad del Señor']
+  };
+  const HOLIDAY_MOVABLE_KEYS = {
+    'holy-thu':'jueves-santo',
+    'good-fri':'viernes-santo',
+    'ascension':'ascension',
+    'corpus':'corpus',
+    'sacred-heart':'sagrado-corazon'
+  };
+
   function calendarOccurrence(item, year){
     if(!item || !item.date) return '';
     if(!item.yearly) return item.date;
@@ -10714,24 +10811,48 @@ Así, tal cual la tengas escrita"></textarea>
         });
       }
     });
+    const holidaysHere = colombiaHolidays(year).filter(h=>h.date === dateStr);
+    holidaysHere.forEach(h=> out.push({...h, source:'holiday', detail:h.notes}));
+    const holidayKeys = new Set(holidaysHere.map(h=>h.holidayKey));
     const savedHere = [];
     (state.calendar||[]).forEach(c=>{
-      if(calendarOccurrence(c, year) === dateStr){
-        savedHere.push(c);
-        out.push({...c, source:'calendar', date:dateStr, detail:c.notes || ''});
-      }
+      if(calendarOccurrence(c, year) !== dateStr) return;
+      const duplicatedByHoliday = holidaysHere.some(h=>(HOLIDAY_TITLE_ALIASES[h.holidayKey]||[]).includes(c.title));
+      if(duplicatedByHoliday) return;
+      savedHere.push(c);
+      out.push({...c, source:'calendar', date:dateStr, detail:c.notes || ''});
     });
     const savedTitles = new Set(savedHere.map(c=>c.title));
     const savedMovableKeys = new Set(savedHere.map(c=>c.movableKey).filter(Boolean));
     movableLiturgicalItems(year).forEach(it=>{
-      if(it.date === dateStr && !savedTitles.has(it.title) && !savedMovableKeys.has(it.movableKey)){
-        out.push({...it, source:'liturgical', detail:it.notes});
-      }
+      if(it.date !== dateStr || savedTitles.has(it.title) || savedMovableKeys.has(it.movableKey)) return;
+      const holidayKey = HOLIDAY_MOVABLE_KEYS[it.movableKey];
+      if(holidayKey && holidayKeys.has(holidayKey)) return;
+      out.push({...it, source:'liturgical', detail:it.notes});
     });
-    const order = {cumpleanos:0, liturgico:1, grupo:2, otro:3};
+    const order = {cumpleanos:0, festivo:1, liturgico:2, grupo:3, otro:4};
     return out.sort((a,b)=> (order[a.type] ?? 9) - (order[b.type] ?? 9) || String(a.title).localeCompare(String(b.title)));
   }
   function calTypeInfo(type){ return CAL_TYPE_INFO[type] || CAL_TYPE_INFO.otro; }
+
+  // Recordatorios: cumpleaños y fechas propias (no las fechas litúrgicas cargadas por defecto).
+  function isUserReminder(c){
+    if(!c || !c.date) return false;
+    if(c.type === 'cumpleanos' || c.type === 'otro' || c.movableKey) return true;
+    if(c.type === 'liturgico') return String(c.notes || '').indexOf('Fecha litúrgica fija') !== 0;
+    return false;
+  }
+  function remindersForDate(dateStr){
+    if(!dateStr) return [];
+    const year = Number(dateStr.slice(0,4));
+    return (state.calendar||[]).filter(c=> isUserReminder(c) && calendarOccurrence(c, year) === dateStr)
+      .map(c=>({...c, date:dateStr}))
+      .sort((a,b)=> String(a.title).localeCompare(String(b.title)));
+  }
+  function reminderLabel(c){
+    const info = calTypeInfo(c.type);
+    return `${info.icon} ${escapeHtml(c.title)}${c.notes ? ' · ' + escapeHtml(c.notes) : ''}`;
+  }
 
   const calNow = new Date();
   let calendarYear = calNow.getFullYear();
@@ -10744,7 +10865,7 @@ Así, tal cual la tengas escrita"></textarea>
     calendarEditingId = id || null;
     calendarEditingPrefill = prefill || null;
     const item = id ? (state.calendar||[]).find(c=>c.id===id) : null;
-    prefill = calendarEditingPrefill;
+    prefill = calendarEditingPrefill || {};
     document.getElementById('calModalTitle').textContent = item ? '✏️ Editar fecha' : '➕ Agregar fecha';
     document.getElementById('calType').value = item ? (item.type || 'otro') : (prefill.type || 'otro');
     document.getElementById('calDate').value = item ? item.date : (dateStr || calendarSelected || localISODate(new Date()));
@@ -10809,6 +10930,14 @@ Así, tal cual la tengas escrita"></textarea>
     document.getElementById('calMonthLabel').textContent =
       MESES_LARGOS[calendarMonth].charAt(0).toUpperCase() + MESES_LARGOS[calendarMonth].slice(1) + ' ' + calendarYear;
 
+    const tomorrowStr = localISODate(addDays(new Date(), 1));
+    const tomorrowRecs = remindersForDate(tomorrowStr);
+    const reminderBox = document.getElementById('calReminderBox');
+    const tomorrowLabel = new Date(tomorrowStr + 'T00:00:00').toLocaleDateString('es', {day:'numeric', month:'long'});
+    reminderBox.innerHTML = tomorrowRecs.length
+      ? tomorrowRecs.map(c=>`<div class="calendar-reminder">🔔 <b>Mañana (${tomorrowLabel}):</b> ${reminderLabel(c)}</div>`).join('')
+      : '';
+
     const todayStr = localISODate(new Date());
     const firstDow = (new Date(calendarYear, calendarMonth, 1).getDay() + 6) % 7; // lunes = 0
     const daysInMonth = new Date(calendarYear, calendarMonth+1, 0).getDate();
@@ -10824,6 +10953,7 @@ Así, tal cual la tengas escrita"></textarea>
       if(!inMonth) classes.push('other');
       if(ds === todayStr) classes.push('today');
       if(ds === calendarSelected) classes.push('selected');
+      if(items.some(it=>it.type === 'festivo')) classes.push('holiday');
       const chips = items.slice(0,3).map(it=>{
         const info = calTypeInfo(it.type);
         const full = it.title + (it.detail ? ' · ' + it.detail : '');
@@ -10851,11 +10981,14 @@ Así, tal cual la tengas escrita"></textarea>
         const info = calTypeInfo(it.type);
         const actions = it.source === 'event'
           ? `<button class="icon-btn" data-cal-event="${it.eventId}" title="Abrir evento">↗</button>`
-          : it.source === 'liturgical'
-            ? `<button class="icon-btn" data-cal-mov="${it.movableKey}" data-cal-mov-date="${it.date}" data-cal-mov-title="${escapeHtml(it.title)}" title="Guardar recordatorio personal">✏️</button>`
-            : `<button class="icon-btn" data-cal-edit="${it.id}" title="Editar fecha">✏️</button>
-               <button class="icon-btn" data-cal-del="${it.id}" title="Eliminar fecha">🗑️</button>`;
-        const recurrence = it.yearly ? ' <small style="color:var(--amber)">🔁 anual</small>'
+          : it.source === 'holiday'
+            ? `<span class="icon-btn" title="Festivo oficial de Colombia">🇨🇴</span>`
+            : it.source === 'liturgical'
+              ? `<button class="icon-btn" data-cal-mov="${it.movableKey}" data-cal-mov-date="${it.date}" data-cal-mov-title="${escapeHtml(it.title)}" title="Guardar recordatorio personal">✏️</button>`
+              : `<button class="icon-btn" data-cal-edit="${it.id}" title="Editar fecha">✏️</button>
+                 <button class="icon-btn" data-cal-del="${it.id}" title="Eliminar fecha">🗑️</button>`;
+        const recurrence = it.source === 'holiday' ? ' <small style="color:#FFB4B6">🇨🇴 festivo</small>'
+          : it.yearly ? ' <small style="color:var(--amber)">🔁 anual</small>'
           : it.movable ? ' <small style="color:#C9C1FF">🔁 calculada</small>' : '';
         return `<div class="calendar-agenda-item">
           <span class="cal-date">${String(it.date || '').slice(5).replace('-','/')}</span>
@@ -10926,10 +11059,15 @@ Así, tal cual la tengas escrita"></textarea>
 
     const alertBox = document.getElementById('inicioAlert');
     const urgentes = proximos.filter(ev=> ev.fecha===today || ev.fecha===tomorrow);
-    alertBox.innerHTML = urgentes.map(ev=>{
+    const alertasEventos = urgentes.map(ev=>{
       const when = ev.fecha===today ? 'HOY' : 'MAÑANA';
       return `<div class="home-alert">⏰ <div><b>${when}:</b> ${eventoTipoLabel(ev.tipo)} — ${escapeHtml(ev.titulo)}${ev.horaInicio?' a las '+ev.horaInicio:''}${ev.lugar?' · '+escapeHtml(ev.lugar):''}</div></div>`;
     }).join('');
+    const recordatorios = remindersForDate(localISODate(addDays(new Date(), 1)));
+    const alertasFechas = recordatorios.map(c=>
+      `<div class="home-alert recordatorio">🔔 <div><b>MAÑANA:</b> ${reminderLabel(c)}</div></div>`
+    ).join('');
+    alertBox.innerHTML = alertasEventos + alertasFechas;
 
     renderCalendar();
 
@@ -11543,7 +11681,7 @@ Así, tal cual la tengas escrita"></textarea>
   }
 
   /* ======================= VERSIÓN NUEVA DEL CÓDIGO (caché de celulares) ======================= */
-  const BUILD_VERSION = '2026-11-26-b16';
+  const BUILD_VERSION = '2026-11-26-b17';
   async function checkForNewBuild(){
     try{
       if(!/^https?:$/.test(location.protocol) || !/github\.io$/.test(location.hostname)) return;
