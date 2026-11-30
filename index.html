@@ -8882,9 +8882,11 @@ Así, tal cual la tengas escrita"></textarea>
   /* ======================= MODAL: DETALLE / EDITAR ======================= */
   let detailId = null;
   let detailEditSections = [];
+  let detailPresentSongs = null; // contexto: canciones de la lista desde la que se abrió
 
-  function openDetail(id, startEditing){
+  function openDetail(id, startEditing, presentSongs){
     detailId = id;
+    detailPresentSongs = presentSongs || null;
     const s = state.songs.find(x=>x.id===id);
     if(!s) return;
     document.getElementById('detailTitle').textContent = s.title;
@@ -9024,7 +9026,10 @@ Así, tal cual la tengas escrita"></textarea>
   document.getElementById('presentLyricsBtn').addEventListener('click', toggleLyricsOnly);
   document.getElementById('detailPresentBtn').addEventListener('click', ()=>{
     const s = state.songs.find(x=>x.id===detailId);
-    if(s) openPresent([s], 0);
+    if(!s) return;
+    const ctx = detailPresentSongs && detailPresentSongs.some(x=>x.id===detailId) ? detailPresentSongs : [s];
+    const idx = Math.max(0, ctx.findIndex(x=>x.id===detailId));
+    openPresent(ctx, idx);
   });
   document.getElementById('detailAddSetlistBtn').addEventListener('click', ()=>{
     if(detailId) openQuickSetlist(detailId);
@@ -9936,7 +9941,8 @@ Así, tal cual la tengas escrita"></textarea>
     wrap.querySelectorAll('.setlist-row-clickable').forEach(row=>{
       row.addEventListener('click', ()=>{
         closeModal('modalPlaylist');
-        openDetail(row.dataset.songId, false);
+        const songs = (pl.songIds||[]).map(id=>state.songs.find(s=>s.id===id)).filter(Boolean);
+        openDetail(row.dataset.songId, false, songs);
       });
     });
   }
@@ -9979,7 +9985,8 @@ Así, tal cual la tengas escrita"></textarea>
     }).join('');
     wrap.querySelectorAll('[data-pl-transpose]').forEach(btn=>btn.addEventListener('click', ()=>{
       // No cerramos la lista: abrimos la canción encima, así no se pierden los cambios de orden sin guardar.
-      openDetail(btn.dataset.plTranspose, false);
+      const songs = plDraftSongIds.map(id=>state.songs.find(s=>s.id===id)).filter(Boolean);
+      openDetail(btn.dataset.plTranspose, false, songs);
     }));
     wrap.querySelectorAll('[data-pl-up]').forEach(btn=>btn.addEventListener('click', ()=>{
       const i = Number(btn.dataset.plUp);
@@ -10548,7 +10555,7 @@ Así, tal cual la tengas escrita"></textarea>
   }
 
   /* ======================= VERSIÓN NUEVA DEL CÓDIGO (caché de celulares) ======================= */
-  const BUILD_VERSION = '2026-11-26-b9';
+  const BUILD_VERSION = '2026-11-26-b10';
   async function checkForNewBuild(){
     try{
       if(!/^https?:$/.test(location.protocol) || !/github\.io$/.test(location.hostname)) return;
