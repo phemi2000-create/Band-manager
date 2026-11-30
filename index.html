@@ -491,12 +491,38 @@
   .dur-badge{font-family:var(--font-mono); font-size:11.5px; color:var(--text-dim); font-weight:400;}
 
   .setlist-view, .setlist-editor{display:flex; flex-direction:column; gap:6px; margin-bottom:10px;}
+  /* La letra ocupa casi toda la pantalla al abrir una canción */
+  #modalDetail{padding:0; align-items:stretch;}
+  #modalDetail .modal{
+    max-width:min(960px,100%) !important;
+    min-height:100vh; min-height:100dvh;
+    display:flex; flex-direction:column;
+    margin-top:0;
+    padding:12px 16px calc(10px + env(safe-area-inset-bottom,0px));
+  }
+  #modalDetail .modal-head{margin-bottom:6px; flex:none;}
+  #modalDetail .detail-title{font-size:18px;}
+  #modalDetail .detail-artist{font-size:12px;}
+  #modalDetail .detail-actions{margin-bottom:6px !important; gap:6px; flex:none; flex-wrap:nowrap; overflow-x:auto; padding-bottom:2px;}
+  #modalDetail .detail-actions .btn{padding:7px 10px; font-size:12px; flex:none;}
+  #modalDetail .key-box{margin-bottom:6px; padding:5px 8px; flex:none; background:var(--ink-3); border:1px solid var(--border); border-radius:var(--radius-s);}
+  #modalDetail .key-box summary{font-size:11.5px; color:var(--text-dim); font-weight:600; cursor:pointer; list-style:none;}
+  #modalDetail .key-box summary::-webkit-details-marker{display:none;}
+  #modalDetail .key-box[open] .transpose-bar{margin-top:6px;}
+  #modalDetail .transpose-bar{padding:5px 10px; margin-bottom:6px; flex:none;}
+  #modalDetail .transpose-chips-row{margin-bottom:6px; flex:none;}
+  #modalDetail .t-chip{min-width:26px; padding:4px 5px;}
+  #detailSheet{flex:none; min-height:0; display:flex; flex-direction:column;}
+  #modalDetail .notes-box{margin-top:6px; padding:6px 8px; flex:none;}
+  #modalDetail .notes-box summary{font-size:11.5px; color:var(--text-dim); font-weight:600; cursor:pointer; list-style:none;}
+  #modalDetail .notes-box summary::-webkit-details-marker{display:none;}
+  #modalDetail .notes-box textarea{min-height:32px; margin-top:6px;}
   #sheetContent.auto-scroll{
-    max-height:45vh;
-    overflow-y:auto;
-    padding-right:8px;
+    flex:none; height:80vh; height:80dvh; max-height:none;
+    overflow-y:auto; padding:18px 20px;
     scrollbar-width:thin;
   }
+  #modalDetail .sheet-line .lyric{font-size:16px; line-height:1.55;}
   #presentBody.auto-scroll{scrollbar-width:thin;}
 
   .setlist-row{
@@ -1414,15 +1440,18 @@ Así, tal cual la tengas escrita"></textarea>
       <button class="btn sm danger" id="detailDeleteBtn" style="margin-left:auto;">🗑️ Eliminar</button>
     </div>
 
-    <div class="transpose-bar">
-      <span style="font-size:12.5px; color:var(--text-dim);">Tonalidad</span>
-      <div class="key-display" id="detailKeyDisplay">—</div>
-      <span style="font-size:12px; color:var(--text-faint); margin-left:6px;" id="detailBpmDisplay"></span>
-    </div>
-    <div class="transpose-chips-row">
-      <span class="tc-label">Transportar</span>
-      <div class="transpose-chips" id="transposeChips"></div>
-    </div>
+    <details class="key-box" id="keyDetails">
+      <summary>🎹 Tonalidad / transportar</summary>
+      <div class="transpose-bar">
+        <span style="font-size:12.5px; color:var(--text-dim);">Tonalidad</span>
+        <div class="key-display" id="detailKeyDisplay">—</div>
+        <span style="font-size:12px; color:var(--text-faint); margin-left:6px;" id="detailBpmDisplay"></span>
+      </div>
+      <div class="transpose-chips-row">
+        <span class="tc-label">Transportar</span>
+        <div class="transpose-chips" id="transposeChips"></div>
+      </div>
+    </details>
 
     <!-- Editor de secciones (modo edición) -->
     <div id="detailEditor" hidden>
@@ -1463,10 +1492,10 @@ Así, tal cual la tengas escrita"></textarea>
     <!-- Vista tipo cancionero (modo lectura) -->
     <div id="detailSheet">
       <div class="sheet" id="sheetContent"></div>
-      <div class="notes-box">
-        <label>📝 Notas personales</label>
+      <details class="notes-box" id="notesDetails">
+        <summary>📝 Notas personales</summary>
         <textarea id="detailNotes" placeholder="Anota lo que quieras recordar de esta canción..."></textarea>
-      </div>
+      </details>
       <div id="detailRefLinkWrap" style="margin-top:10px; font-size:12.5px; color:var(--text-dim);"></div>
     </div>
   </div>
@@ -10541,7 +10570,7 @@ Así, tal cual la tengas escrita"></textarea>
   }
 
   /* ======================= VERSIÓN NUEVA DEL CÓDIGO (caché de celulares) ======================= */
-  const BUILD_VERSION = '2026-11-26-b7';
+  const BUILD_VERSION = '2026-11-26-b8';
   async function checkForNewBuild(){
     try{
       if(!/^https?:$/.test(location.protocol) || !/github\.io$/.test(location.hostname)) return;
