@@ -542,8 +542,14 @@
     min-width:46px; height:26px; padding:0 6px; margin-right:4px;
     border-radius:8px; border:1px solid rgba(53,199,89,.45); background:rgba(53,199,89,.14);
     color:#7BE495; font-family:var(--font-mono); font-size:12px; font-weight:700;
-    vertical-align:middle;
+    vertical-align:middle; cursor:pointer; transition:background .12s ease, border-color .12s ease;
   }
+  .cal-today-icon:hover{background:rgba(53,199,89,.24); border-color:#6EE787;}
+  .cal-today-icon::after{content:'▾'; font-size:9px; opacity:.85;}
+  .calendar-panel.collapsed .cal-today-icon::after{content:'▸';}
+  .calendar-panel.collapsed .calendar-body,
+  .calendar-panel.collapsed .calendar-toolbar{display:none;}
+  .calendar-panel.collapsed .calendar-head{margin-bottom:0;}
   .calendar-events{margin-top:4px; display:flex; flex-direction:column; gap:3px;}
   .calendar-event{
     font-size:10.5px; line-height:1.25; padding:2px 5px; border-radius:6px;
@@ -1158,7 +1164,7 @@
       <div class="calendar-panel" id="calendarPanel">
         <div class="calendar-head">
           <div>
-            <h4><span id="calTodayIcon" class="cal-today-icon">📅</span> Calendario de la banda</h4>
+            <h4><button type="button" id="calTodayIcon" class="cal-today-icon" aria-controls="calendarBody" aria-expanded="true" title="Ocultar calendario">📅</button> Calendario de la banda</h4>
             <p>Cumpleaños, fechas litúrgicas, festivos de Colombia y cualquier otra fecha. Los cumpleaños y fechas propias se recuerdan un día antes.</p>
           </div>
           <div class="calendar-toolbar">
@@ -1169,22 +1175,24 @@
             <button class="btn sm primary" id="calAddBtn">➕ Agregar fecha</button>
           </div>
         </div>
-        <div id="calReminderBox" class="calendar-reminder-box"></div>
-        <div class="calendar-grid" id="calendarGrid"></div>
-        <div class="calendar-legend">
-          <span><i style="background:#35C759;"></i>Hoy</span>
-          <span><i style="background:#E5A542;"></i>Cumpleaños</span>
-          <span><i style="background:#8B7CF6;"></i>Litúrgico</span>
-          <span><i style="background:var(--teal);"></i>Eventos de la banda</span>
-          <span><i style="background:#C1554A;"></i>Otros</span>
-          <span><i style="background:#E5484D;"></i>Festivos de Colombia</span>
-        </div>
-        <div class="calendar-agenda">
-          <div class="calendar-agenda-title">
-            <span id="calAgendaTitle">Fechas del día</span>
-            <button class="btn sm ghost" id="calAddForDayBtn">➕ Agregar en este día</button>
+        <div id="calendarBody" class="calendar-body">
+          <div id="calReminderBox" class="calendar-reminder-box"></div>
+          <div class="calendar-grid" id="calendarGrid"></div>
+          <div class="calendar-legend">
+            <span><i style="background:#35C759;"></i>Hoy</span>
+            <span><i style="background:#E5A542;"></i>Cumpleaños</span>
+            <span><i style="background:#8B7CF6;"></i>Litúrgico</span>
+            <span><i style="background:var(--teal);"></i>Eventos de la banda</span>
+            <span><i style="background:#C1554A;"></i>Otros</span>
+            <span><i style="background:#E5484D;"></i>Festivos de Colombia</span>
           </div>
-          <div id="calAgendaList"></div>
+          <div class="calendar-agenda">
+            <div class="calendar-agenda-title">
+              <span id="calAgendaTitle">Fechas del día</span>
+              <button class="btn sm ghost" id="calAddForDayBtn">➕ Agregar en este día</button>
+            </div>
+            <div id="calAgendaList"></div>
+          </div>
         </div>
       </div>
 
@@ -10875,12 +10883,26 @@ Así, tal cual la tengas escrita"></textarea>
     return `${info.icon} ${escapeHtml(c.title)}${c.notes ? ' · ' + escapeHtml(c.notes) : ''}`;
   }
 
+  const CALENDAR_COLLAPSED_KEY = 'mbm_calendar_collapsed_v1';
   const calNow = new Date();
   let calendarYear = calNow.getFullYear();
   let calendarMonth = calNow.getMonth();
   let calendarSelected = localISODate(calNow);
   let calendarEditingId = null;
   let calendarEditingPrefill = null;
+  let calendarCollapsed = false;
+  try{ calendarCollapsed = localStorage.getItem(CALENDAR_COLLAPSED_KEY) === '1'; }catch(e){}
+
+  function applyCalendarCollapsed(){
+    const panel = document.getElementById('calendarPanel');
+    const btn = document.getElementById('calTodayIcon');
+    if(!panel || !btn) return;
+    panel.classList.toggle('collapsed', calendarCollapsed);
+    btn.setAttribute('aria-expanded', String(!calendarCollapsed));
+    btn.title = 'Hoy: ' + new Date().toLocaleDateString('es', {weekday:'long', day:'numeric', month:'long', year:'numeric'})
+      + ' — clic para ' + (calendarCollapsed ? 'mostrar' : 'ocultar') + ' el calendario';
+    try{ localStorage.setItem(CALENDAR_COLLAPSED_KEY, calendarCollapsed ? '1' : '0'); }catch(e){}
+  }
 
   function openCalendarModal(id, dateStr, prefill){
     calendarEditingId = id || null;
@@ -10962,10 +10984,8 @@ Así, tal cual la tengas escrita"></textarea>
     const realToday = new Date();
     const todayStr = localISODate(realToday);
     const todayIcon = document.getElementById('calTodayIcon');
-    if(todayIcon){
-      todayIcon.textContent = '📅 ' + realToday.getDate();
-      todayIcon.title = 'Hoy: ' + realToday.toLocaleDateString('es', {weekday:'long', day:'numeric', month:'long', year:'numeric'});
-    }
+    if(todayIcon) todayIcon.textContent = '📅 ' + realToday.getDate();
+    applyCalendarCollapsed();
     const firstDow = (new Date(calendarYear, calendarMonth, 1).getDay() + 6) % 7; // lunes = 0
     const daysInMonth = new Date(calendarYear, calendarMonth+1, 0).getDate();
     const totalCells = Math.ceil((firstDow + daysInMonth) / 7) * 7;
@@ -11037,6 +11057,10 @@ Así, tal cual la tengas escrita"></textarea>
   }
 
   (function initCalendarControls(){
+    document.getElementById('calTodayIcon').addEventListener('click', ()=>{
+      calendarCollapsed = !calendarCollapsed;
+      applyCalendarCollapsed();
+    });
     const presetSel = document.getElementById('calPreset');
     LITURGICAL_PRESETS.forEach(p=>{
       const opt = document.createElement('option');
@@ -11717,7 +11741,7 @@ Así, tal cual la tengas escrita"></textarea>
   }
 
   /* ======================= VERSIÓN NUEVA DEL CÓDIGO (caché de celulares) ======================= */
-  const BUILD_VERSION = '2026-11-26-b18';
+  const BUILD_VERSION = '2026-11-26-b19';
   async function checkForNewBuild(){
     try{
       if(!/^https?:$/.test(location.protocol) || !/github\.io$/.test(location.hostname)) return;
