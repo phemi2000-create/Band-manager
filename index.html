@@ -2285,7 +2285,7 @@ Así, tal cual la tengas escrita"></textarea>
   }
 
   function demoData(){
-    // Contenido real del grupo, incrustado el 2026-12-03 a partir de mi_banda_cancionero-13.json.
+    // Contenido real del grupo, incrustado el 2026-12-03 a partir de mi_banda_cancionero-14.json.
     // Cualquier persona que abra el enlace por primera vez ve este repertorio real.
     const songs = [
     {
@@ -9560,8 +9560,9 @@ Así, tal cual la tengas escrita"></textarea>
         "songIds":  [
                         "id-mwy02cxd-dtkzfa",
                         "id-mwy31eiv-m1rb9m",
-                        "id-mwy3i015-vz3j8l",
+                        "id-mx7rl0un-mqd30o",
                         "id-mwy1001y-m3vcik",
+                        "id-mwy3i015-vz3j8l",
                         "id-mwy2kkz0-lke040",
                         "id-mwy21lpy-twjzp6",
                         "id-mx7s1r7d-uogduk",
@@ -9647,7 +9648,7 @@ Así, tal cual la tengas escrita"></textarea>
   // Cada celular guarda sus datos aparte. Para que todos vean lo nuevo del grupo, al abrir la app se
   // AGREGA el contenido oficial (el de demoData) que ese celular todavía no tenga, sin borrar nada de lo
   // que la persona ya hizo. Si algo se borró a propósito en ese celular, no vuelve a aparecer.
-  const SEED_VERSION = '2026-12-03T18:30:19.240Z';
+  const SEED_VERSION = '2026-12-03T18:54:16.475Z';
   const SEED_COLS = ['songs','events','members','tasks','playlists'];
   function normKey(t){ return String(t||'').toLowerCase().replace(/\s+/g,' ').trim(); }  // ignora mayúsculas y espacios; las tildes SÍ cuentan ("María" y "Maria" son canciones distintas)
   function seedItemKey(c, it){
@@ -12627,7 +12628,7 @@ Así, tal cual la tengas escrita"></textarea>
   }
 
   /* ======================= VERSIÓN NUEVA DEL CÓDIGO (caché de celulares) ======================= */
-  const BUILD_VERSION = '2026-12-03-b20';
+  const BUILD_VERSION = '2026-12-03-b21';
   async function checkForNewBuild(){
     try{
       if(!/^https?:$/.test(location.protocol) || !/github\.io$/.test(location.hostname)) return;
